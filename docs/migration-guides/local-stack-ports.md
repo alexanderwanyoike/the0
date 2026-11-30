@@ -28,8 +28,17 @@ Bot code can use the service name and the container port, for example `http://th
 
 `the0 local init` writes the Compose files again and sets the root admin email and password. Before you start:
 
-- If you changed the files in `~/.the0/compose/`, save a copy of them. After step 2, apply your changes again, but keep the new port settings. If you changed a database or storage password, make sure that you apply this change before step 3. The existing data uses that password.
-- Have your current root admin email and password ready. If you use a different email, the API creates a second root admin, and your bots stay with the first one.
+- If you changed the Compose files in `~/.the0/compose/`, save a copy of them. After step 2, apply your changes again. Each published port must start with `127.0.0.1:`. If you changed a port number, keep your number, for example `127.0.0.1:5433:5432`.
+- If you changed a database or storage password in the Compose files, apply that change again before step 3. Existing PostgreSQL and MongoDB data keeps its password. Without your change, storage uses the default password again.
+- Have your current root admin email and password ready. If your install is older than v1.14.0, first read the [v1.14.0 Root Admin Migration](./v1-14-root-admin).
+
+If you use different root admin values, this occurs when the API starts:
+
+- **The same email with a different password:** the API changes the password and ends the active logins of the root admin.
+- **The email of a different user:** that user becomes the root admin. If the password is different, the API changes it and ends the active logins of that user.
+- **A new email:** the API creates a new account for the root admin.
+
+In the last two cases, your bots stay with their current account.
 
 Then do these steps:
 
