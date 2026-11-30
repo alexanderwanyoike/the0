@@ -165,8 +165,12 @@ that you set. If your shell also sets `JWT_SECRET`, Compose uses the shell value
 
 When the API starts with a different `JWT_SECRET`, all active logins end and
 users must sign in again. This also occurs after the first update from a version
-that did not read `JWT_SECRET` from `.env`. API keys continue to work. To get the
-update, run `the0 local init`, then `the0 local start`.
+that did not read `JWT_SECRET` from `.env`. API keys continue to work.
+
+To get the update, run `the0 local init` in the same mode as before, then run
+`the0 local start`. If you build from source, use
+`the0 local init --source /path/to/the0`. Without `--source`, the stack changes
+to the prebuilt images.
 
 `CUSTOM_BOT_UPLOAD_MAX_BYTES` limits each custom bot ZIP upload to 2 GiB by
 default. Set a positive integer number of bytes in `~/.the0/compose/.env` and
