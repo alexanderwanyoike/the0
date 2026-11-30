@@ -46,7 +46,6 @@ services:
       MINIO_ACCESS_KEY: the0admin
       MINIO_SECRET_KEY: the0password
       FRONTEND_URL: http://localhost:3001
-      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
       JWT_EXPIRES_IN: 24h
       STORAGE_PATH: /app/uploads/custom-bots
       CUSTOM_BOT_UPLOAD_MAX_BYTES: ${CUSTOM_BOT_UPLOAD_MAX_BYTES:-2147483648}
