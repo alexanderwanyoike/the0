@@ -9,8 +9,8 @@ set -euo pipefail
 CHART_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 failures=0
 
-# The checks below are about other settings, so the operator's JWT secret is
-# always supplied. --set also wins over the value in an example file.
+# The chart requires a JWT secret, so this always supplies one. --set also wins
+# over the value in an example file.
 render_chart() {
   local release=$1
   shift
