@@ -1,6 +1,6 @@
 # Docker Mode
 
-The Docker mode provides single-process services for running bots in containers. This is the recommended deployment for local development and small-to-medium deployments.
+The Docker mode provides single-process services for running bots in containers. Use it only for local development and evaluation. For servers and production, use [Kubernetes mode](../k8s/README.md).
 
 ## Architecture
 
