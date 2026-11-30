@@ -37,7 +37,7 @@ check-minikube-deps: ## Check if required tools are installed for minikube
 
 # Minikube lifecycle management
 .PHONY: minikube-up
-minikube-up: check-minikube-deps ## Build, deploy and show service URLs (simplified)
+minikube-up: check-minikube-deps ## Build, deploy and show service URLs (use VALUES=minikube-values.local.yaml)
 	@echo "🏗️  Starting minikube deployment..."
 	@minikube start --memory=4096 --cpus=4 --disk-size=20g --driver=docker 2>/dev/null || echo "Minikube already running"
 	@echo "⏳ Waiting for minikube cluster to be ready..."
@@ -131,7 +131,7 @@ minikube: minikube-up ## Alias for minikube-up (backward compatibility)
 # Uses K8s Pods and CronJobs instead of Docker-in-Docker
 
 .PHONY: minikube-controller
-minikube-controller: check-minikube-deps ## Deploy in K8s-native controller mode (no Docker-in-Docker)
+minikube-controller: check-minikube-deps ## Deploy in K8s-native controller mode (use VALUES=minikube-values.local.yaml)
 	@echo "🏗️  Starting minikube deployment in controller mode..."
 	@minikube start --memory=4096 --cpus=4 --disk-size=20g --driver=docker 2>/dev/null || echo "Minikube already running"
 	@echo "⏳ Enabling registry addon for bot images..."
