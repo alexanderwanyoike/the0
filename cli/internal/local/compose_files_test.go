@@ -12,6 +12,7 @@ import (
 
 type composeService struct {
 	Environment map[string]string `yaml:"environment"`
+	ExtraHosts  []string          `yaml:"extra_hosts"`
 	Ports       []string          `yaml:"ports"`
 	Healthcheck struct {
 		Test []string `yaml:"test"`
@@ -85,11 +86,10 @@ func TestComposeFiles_RuntimeServicesReadTheApisSettings(t *testing.T) {
 
 // YAML aliases do not reach across files, so the dev overlay leaves the
 // shared settings to the base file rather than repeating them. NATS_URL is
-// the runtime's name, which the api never reads. The overlay's MinIO host is
-// deliberately different (the api reaches MinIO through the host).
+// the runtime's name, which the api never reads.
 func TestComposeDevOverlay_LeavesSharedSettingsToTheBaseFile(t *testing.T) {
 	api := loadCompose(t, embeddedComposeDevFile, nil)["the0-api"].Environment
-	for _, name := range []string{"NATS_URLS", "NATS_URL", "LOG_BUCKET", "CUSTOM_BOTS_BUCKET", "RUNTIME_QUERY_URL"} {
+	for _, name := range []string{"NATS_URLS", "NATS_URL", "MINIO_ENDPOINT", "LOG_BUCKET", "CUSTOM_BOTS_BUCKET", "RUNTIME_QUERY_URL"} {
 		if value, ok := api[name]; ok {
 			t.Errorf("docker-compose.dev.yml sets the api's %s to %q; leave it to docker-compose.yml", name, value)
 		}
@@ -128,6 +128,15 @@ func containsString(values []string, want string) bool {
 		}
 	}
 	return false
+}
+
+// On Linux, a container cannot reach a port that is published only on the
+// host's 127.0.0.1.
+func TestComposeDevOverlay_ApiDoesNotReachServicesThroughTheHost(t *testing.T) {
+	api := loadCompose(t, embeddedComposeDevFile, nil)["the0-api"]
+	if len(api.ExtraHosts) > 0 {
+		t.Errorf("docker-compose.dev.yml gives the api extra_hosts %v; use Compose service names", api.ExtraHosts)
+	}
 }
 
 // Docker creates a missing bind-mount source as an empty root-owned
