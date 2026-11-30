@@ -4,6 +4,7 @@
 # In production: accessible via cloud LoadBalancer IPs
 
 {{- if .Values.externalServices.enabled }}
+{{- if .Values.the0Frontend.enabled }}
 ---
 # Frontend LoadBalancer Service (localhost:3001)
 apiVersion: v1
@@ -24,7 +25,9 @@ spec:
   selector:
     {{- include "the0.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: frontend
+{{- end }}
 
+{{- if .Values.the0Api.enabled }}
 ---
 # API LoadBalancer Service (localhost:3000)
 apiVersion: v1
@@ -45,7 +48,9 @@ spec:
   selector:
     {{- include "the0.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: api
+{{- end }}
 
+{{- if .Values.minio.enabled }}
 ---
 # MinIO LoadBalancer Service (localhost:9000, localhost:9001)
 apiVersion: v1
@@ -71,7 +76,9 @@ spec:
   selector:
     {{- include "the0.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: minio
+{{- end }}
 
+{{- if .Values.the0Docs.enabled }}
 ---
 # Docs LoadBalancer Service (localhost:3002)
 apiVersion: v1
@@ -92,5 +99,6 @@ spec:
   selector:
     {{- include "the0.selectorLabels" . | nindent 4 }}
     app.kubernetes.io/component: docs
+{{- end }}
 
 {{- end }}
