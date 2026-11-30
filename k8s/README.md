@@ -146,11 +146,14 @@ follow [Kubernetes Production Deployment](../docs/deployment/kubernetes.md#produ
 
 ### 3. Manual Helm Deployment
 
-For custom configurations:
+The chart has no default JWT secret. For custom configurations, first set
+`the0Api.env.JWT_SECRET` to your own secret value in `my-values.yaml`, or set
+`global.existingSecret`:
 
 ```bash
 # Install with custom values
 helm install the0 . --namespace the0 --create-namespace \
+  -f my-values.yaml \
   --set global.imagePullPolicy=Always \
   --set postgresql.enabled=true
 
