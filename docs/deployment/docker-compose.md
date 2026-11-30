@@ -92,7 +92,7 @@ The Docker Compose configuration starts these services:
 
 ## Network Access
 
-The stack publishes all its ports only on `127.0.0.1`. Use `localhost` or `127.0.0.1` on the computer that runs the stack. Other devices cannot open the dashboard, the API or the other services directly, also over a VPN such as Tailscale.
+The stack publishes all its ports only on `127.0.0.1`. Use `localhost` or `127.0.0.1` on the computer that runs the stack. Other devices cannot open the dashboard, the API or the other services directly. This also applies to a VPN such as Tailscale.
 
 Connections between the services do not use the published ports.
 
