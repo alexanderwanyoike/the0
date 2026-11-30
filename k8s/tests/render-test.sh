@@ -234,6 +234,36 @@ check "the api reads the JWT secret from global.existingSecret" \
   "team-secrets jwt-secret" \
   "$(awk '/- name: JWT_SECRET$/ { env = 1 } env && $1 == "name:" { name = $2 } env && $1 == "key:" { print name, $2; exit }' "$rendering")"
 
+objects_named() {
+  awk -v name="$2" '/^kind: / { kind = $2 } /^  name: / && $2 == name { print kind }' "$1" \
+    | sort | paste -sd ' ' -
+}
+
+# A component with a value that turns it off. MinIO needs an external endpoint
+# when it is off.
+component_cases=(
+  "frontend|the0Frontend.enabled"
+  "docs|the0Docs.enabled"
+  "api|the0Api.enabled"
+  "minio|minio.enabled"
+)
+
+for release in the0 the0-the0 trading; do
+  controller=$(bot_controller_service "$release")
+  fullname="${controller%-bot-controller}"
+  for component_case in "${component_cases[@]}"; do
+    IFS='|' read -r component value <<< "$component_case"
+    render_chart "$release" > "$rendering"
+    check "$component has its Deployment and Service by default (release $release)" \
+      "Deployment Service" "$(objects_named "$rendering" "$fullname-$component")"
+
+    render_chart "$release" --set minio.external.endpoint=s3.example.com \
+      --set "$value=false" > "$rendering"
+    check "$value=false removes the Deployment and Service (release $release)" \
+      "" "$(objects_named "$rendering" "$fullname-$component")"
+  done
+done
+
 check "Artifact Hub annotations are valid and quoted" \
   "ok" "$(python3 "$CHART_DIR/tests/check-annotations.py" "$CHART_DIR/Chart.yaml")"
 
