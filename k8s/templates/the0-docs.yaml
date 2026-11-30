@@ -1,3 +1,4 @@
+{{- if .Values.the0Docs.enabled }}
 ---
 apiVersion: v1
 kind: Service
@@ -100,3 +101,4 @@ spec:
           emptyDir: {}
         - name: tmp
           emptyDir: {}
+{{- end }}
