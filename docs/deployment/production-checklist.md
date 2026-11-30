@@ -51,7 +51,7 @@ Both need a limit. The frontend forwards browser logins to the API from inside t
 
 #### nginx
 
-If you use nginx in front of the0, add a zone to the `http` block and a `location` for each login path next to your existing `location /`:
+If you use a standalone nginx proxy in front of the0, add a zone to the `http` block and a `location` for each login path next to your existing `location /`. Replace `the0_frontend` and `the0_api` with the upstreams that your `location /` blocks use:
 
 ```nginx
 # http block
