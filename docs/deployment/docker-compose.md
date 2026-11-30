@@ -90,6 +90,26 @@ The Docker Compose configuration starts these services:
 
 **bot-scheduler** manages scheduled bot execution. It monitors cron schedules from MongoDB and triggers bot executions when due. Requires NATS for receiving schedule events from the API.
 
+## Network Access
+
+The stack publishes all its ports only on `127.0.0.1`. Use `localhost` or `127.0.0.1` on the computer that runs the stack. Other devices cannot open the dashboard, the API or the other services directly, also over a VPN such as Tailscale.
+
+Connections between the services do not use the published ports.
+
+### Update An Existing Install
+
+An existing install keeps its old port settings until you update the CLI and write the Compose files again. Run `the0 local init` in the same mode as before. For a source install, add `--source /path/to/the0`. Without `--source`, `init` changes a source install to prebuilt images.
+
+Then run `the0 local start`. For hot reload, run `the0 local dev` after that. Do not run only `the0 local dev`, because it does not update the documentation service.
+
+### Bot Access To The Stack
+
+With Docker Engine on Linux, bot code that uses `host.docker.internal` cannot connect to these ports. Use the service name and its container port, for example `http://the0-api:3000`.
+
+### Docker Engine Versions
+
+With Docker Engine on Linux before version 28.0.0, devices on the same local network segment can connect to ports that are published on `127.0.0.1`. Use version 28.0.0 or later. See the [Docker port publishing documentation](https://docs.docker.com/engine/network/port-publishing/).
+
 ## Management Commands
 
 The CLI provides commands for common operations:
