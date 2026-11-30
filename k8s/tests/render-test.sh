@@ -263,6 +263,12 @@ for release in the0 the0-the0 trading; do
     render_chart "$release" --set "$value=false" > "$rendering"
     check "$value=false removes only the $component Deployment and Service (release $release)" \
       "" "$(diff <(grep -vxF "$own_objects" <<< "$default_objects") <(objects "$rendering"))"
+
+    for unset in null ""; do
+      render_chart "$release" --set "$value=$unset" > "$rendering"
+      check "$component stays on when $value is '$unset' (release $release)" \
+        "$default_objects" "$(objects "$rendering")"
+    done
   done
 done
 
