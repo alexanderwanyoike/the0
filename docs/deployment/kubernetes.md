@@ -493,7 +493,7 @@ the0Api:
       cpu: 1000m
 ```
 
-To remove the API, frontend or docs from the release, set `the0Api.enabled`, `the0Frontend.enabled` or `the0Docs.enabled` to `false`. The chart then creates no Deployment or Services for that component, and the chart's Ingress has no paths to it.
+To remove the API, frontend or docs from the release, set `the0Api.enabled`, `the0Frontend.enabled` or `the0Docs.enabled` to `false`. The chart then creates no Deployment or Services for that component, and the chart's Ingress has no paths to it. The frontend needs the chart's API Service, so if you disable the API, also disable the frontend.
 
 ### Runtime Controller Configuration
 
