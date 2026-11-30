@@ -43,6 +43,7 @@ If `ingress.enabled` is `true`, the Ingress also changes:
 - The chart omits a host that has no paths left.
 - The chart does not create the Ingress if no hosts are left.
 - Paths to other service names do not change.
+- Requests to a removed path or host can match a different path or a wildcard host.
 - The `ingress.tls` entries do not change. If the upgrade removes a host that you no longer use, also remove that host from `ingress.tls`.
 
 If you disable the frontend, the web app is not available. The API, the CLI and bots continue to work. The frontend and docs do not store data, so the upgrade does not remove data.
