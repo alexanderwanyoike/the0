@@ -1,6 +1,8 @@
 package local
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -28,7 +30,7 @@ MINIO_ROOT_USER=the0admin
 MINIO_ROOT_PASSWORD=the0password
 
 # JWT
-JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+JWT_SECRET={{JWT_SECRET}}
 JWT_EXPIRES_IN=24h
 
 # Root admin
@@ -49,8 +51,6 @@ DOCKER_GID={{DOCKER_GID}}
 func GenerateEnvFile(composeDir string) error {
 	envPath := filepath.Join(composeDir, ".env")
 	dockerGID := detectDockerSocketGID()
-	defaults := strings.ReplaceAll(defaultEnvContent, "{{DOCKER_GID}}", dockerGID)
-
 	if _, err := os.Stat(envPath); err == nil {
 		data, err := os.ReadFile(envPath)
 		if err != nil {
@@ -92,12 +92,22 @@ func GenerateEnvFile(composeDir string) error {
 		return fmt.Errorf("failed to check env file: %w", err)
 	}
 
+	defaults := strings.NewReplacer(
+		"{{DOCKER_GID}}", dockerGID,
+		"{{JWT_SECRET}}", newJWTSecret(),
+	).Replace(defaultEnvContent)
 	if err := os.WriteFile(envPath, []byte(defaults), 0600); err != nil {
 		return err
 	}
 
 	logger.Verbose("Generated .env file at %s", envPath)
 	return nil
+}
+
+func newJWTSecret() string {
+	key := make([]byte, 32)
+	rand.Read(key) // never returns an error (Go 1.24 and later)
+	return hex.EncodeToString(key)
 }
 
 func hasEnvKey(content, key string) bool {
