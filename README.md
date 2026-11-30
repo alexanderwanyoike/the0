@@ -46,7 +46,7 @@ Open http://localhost:3001 and sign in. The API listens on http://localhost:3000
 
 Then [build and deploy your first bot](https://docs.the0.app/custom-bot-development/) in the language of your choice.
 
-For a server, follow [Docker Compose](https://docs.the0.app/deployment/docker-compose) or install the [Helm chart](https://docs.the0.app/deployment/kubernetes) on Kubernetes:
+This quick start uses [Docker Compose](https://docs.the0.app/deployment/docker-compose), which is only for local development and evaluation. For a server, install the [Helm chart](https://docs.the0.app/deployment/kubernetes) on Kubernetes:
 
 ```bash
 helm repo add the0 https://alexanderwanyoike.github.io/the0
