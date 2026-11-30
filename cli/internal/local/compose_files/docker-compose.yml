@@ -122,7 +122,7 @@ services:
       FRONTEND_URL: http://localhost:3001
 
       # JWT configuration
-      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+      JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: 24h
       THE0_ADMIN_EMAIL: ${THE0_ADMIN_EMAIL:-}
       THE0_ADMIN_PASSWORD: ${THE0_ADMIN_PASSWORD:-}
@@ -386,9 +386,6 @@ services:
       CLI_DOWNLOAD_BASE_URL: https://github.com/alexanderwanyoike/the0/releases/download
       CLI_INSTALL_BASE_URL: http://localhost:3001
       NEXT_PUBLIC_CLI_INSTALL_BASE_URL: http://localhost:3001
-
-      # JWT configuration (for admin auth middleware)
-      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
 
       # App configuration
       NEXT_PUBLIC_APP_NAME: "the0"

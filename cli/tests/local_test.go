@@ -1,9 +1,11 @@
 package internal
 
 import (
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -338,6 +340,140 @@ func TestGenerateEnvFile_DoesNotDuplicateExistingDockerGID(t *testing.T) {
 	if !strings.Contains(content, customContent) {
 		t.Errorf("Expected existing content to be preserved, got: %s", content)
 	}
+}
+
+func TestGenerateEnvFile_GivesEachInstallItsOwnJWTSecret(t *testing.T) {
+	first := generatedJWTSecret(t, t.TempDir())
+	second := generatedJWTSecret(t, t.TempDir())
+
+	if first == second {
+		t.Errorf("Expected two installs to have different JWT_SECRET values, both have %q", first)
+	}
+	if key, err := hex.DecodeString(first); err != nil || len(key) != 32 {
+		t.Errorf("Expected JWT_SECRET to be 32 random bytes in hex, got %q", first)
+	}
+}
+
+func TestGenerateEnvFile_KeepsJWTSecretWhenRunAgain(t *testing.T) {
+	dir := t.TempDir()
+	first := generatedJWTSecret(t, dir)
+
+	if second := generatedJWTSecret(t, dir); second != first {
+		t.Errorf("Expected JWT_SECRET to stay %q, got %q", first, second)
+	}
+}
+
+func TestGenerateEnvFile_ReplacesUnsafeJWTSecret(t *testing.T) {
+	const oldDefault = "your-super-secret-jwt-key-change-this-in-production"
+	tests := []struct {
+		name string
+		env  string
+	}{
+		{"old default", "A=1\nJWT_SECRET=" + oldDefault + "\nB=2\n"},
+		{"old default in quotes", "A=1\nJWT_SECRET=\"" + oldDefault + "\"\nB=2\n"},
+		{"old default with a comment", "A=1\nJWT_SECRET=" + oldDefault + " # note\nB=2\n"},
+		{"old default with Windows line endings", "A=1\r\nJWT_SECRET=" + oldDefault + "\r\nB=2\r\n"},
+		{"old default with export", "A=1\nexport JWT_SECRET=" + oldDefault + "\nB=2\n"},
+		{"empty value", "A=1\nJWT_SECRET=\nB=2\n"},
+		{"missing key", "A=1\nB=2"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			envPath := filepath.Join(dir, ".env")
+			if err := os.WriteFile(envPath, []byte(tt.env), 0600); err != nil {
+				t.Fatalf("Failed to write .env: %v", err)
+			}
+
+			secret := generatedJWTSecret(t, dir)
+			if !regexp.MustCompile(`^[0-9a-f]{64}( # note)?$`).MatchString(secret) {
+				t.Errorf("Expected a new random JWT_SECRET, got %q", secret)
+			}
+			if again := generatedJWTSecret(t, dir); again != secret {
+				t.Errorf("Expected JWT_SECRET to stay %q, got %q", secret, again)
+			}
+
+			data, err := os.ReadFile(envPath)
+			if err != nil {
+				t.Fatalf("Failed to read .env: %v", err)
+			}
+			if strings.Contains(string(data), oldDefault) {
+				t.Errorf("Expected .env not to contain the old default, got:\n%s", data)
+			}
+			for _, line := range []string{"A=1", "B=2"} {
+				if !regexp.MustCompile(`(?m)^` + line + `\r?$`).Match(data) {
+					t.Errorf("Expected .env to keep the line %q, got:\n%s", line, data)
+				}
+			}
+		})
+	}
+}
+
+func TestGenerateEnvFile_KeepsCustomJWTSecret(t *testing.T) {
+	for _, want := range []string{
+		"my-own-secret",
+		"#starts-with-a-hash",
+		"your-super-secret-jwt-key-change-this-in-production-changed",
+	} {
+		t.Run(want, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(dir, ".env"), []byte("JWT_SECRET="+want+"\n"), 0600); err != nil {
+				t.Fatalf("Failed to write .env: %v", err)
+			}
+
+			if got := generatedJWTSecret(t, dir); got != want {
+				t.Errorf("Expected JWT_SECRET to stay %q, got %q", want, got)
+			}
+		})
+	}
+}
+
+func TestGenerateEnvFile_KeepsCustomJWTSecretInEveryComposeForm(t *testing.T) {
+	for _, line := range []string{
+		"export JWT_SECRET=my-own-secret",
+		"JWT_SECRET = my-own-secret",
+		"JWT_SECRET: my-own-secret",
+		"JWT_SECRET= #my-own-secret",
+		"JWT_SECRET=\"\nmy-own\nsecret\"",
+	} {
+		t.Run(line, func(t *testing.T) {
+			dir := t.TempDir()
+			envPath := filepath.Join(dir, ".env")
+			if err := os.WriteFile(envPath, []byte(line+"\n"), 0600); err != nil {
+				t.Fatalf("Failed to write .env: %v", err)
+			}
+			if err := local.GenerateEnvFile(dir); err != nil {
+				t.Fatalf("GenerateEnvFile failed: %v", err)
+			}
+
+			data, err := os.ReadFile(envPath)
+			if err != nil {
+				t.Fatalf("Failed to read .env: %v", err)
+			}
+			if !strings.HasPrefix(string(data), line+"\n") || strings.Count(string(data), "JWT_SECRET") != 1 {
+				t.Errorf("Expected %q to stay the only JWT_SECRET line, got:\n%s", line, data)
+			}
+		})
+	}
+}
+
+// generatedJWTSecret runs GenerateEnvFile in dir and returns the one
+// JWT_SECRET value that the .env file holds.
+func generatedJWTSecret(t *testing.T, dir string) string {
+	t.Helper()
+	if err := local.GenerateEnvFile(dir); err != nil {
+		t.Fatalf("GenerateEnvFile failed: %v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, ".env"))
+	if err != nil {
+		t.Fatalf("Failed to read .env file: %v", err)
+	}
+	lines := regexp.MustCompile(`(?m)^JWT_SECRET=(.*)$`).FindAllStringSubmatch(string(data), -1)
+	if len(lines) != 1 {
+		t.Fatalf("Expected one JWT_SECRET line, got %d in:\n%s", len(lines), data)
+	}
+	return lines[0][1]
 }
 
 func TestSetAdminEmail_UpdatesExistingKey(t *testing.T) {
