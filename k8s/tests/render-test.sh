@@ -277,14 +277,15 @@ for release in the0 the0-the0 trading; do
   done
 done
 
-# Prints each Ingress host, then its routes as path=service, so a host that has
-# no routes also shows.
+# Prints each Ingress host, then its routes as path=service:port, so a host that
+# has no routes also shows.
 ingress_routes() {
   awk '
     /^kind: / { ingress = ($2 == "Ingress") }
     ingress && /^ *- host: / { gsub(/"/, "", $3); print $3 }
     ingress && /^ *- path: / { path = $3 }
-    ingress && $1 == "name:" && path != "" { print path "=" $2; path = "" }
+    ingress && $1 == "name:" && path != "" { service = $2 }
+    ingress && $1 == "number:" { print path "=" service ":" $2; path = "" }
   ' "$1" | paste -sd ' ' -
 }
 
@@ -304,27 +305,27 @@ check_routes() {
 }
 
 check_routes "the Ingress routes to each component by default" \
-  "the0.example.com /=trading-the0-frontend api.the0.example.com /=trading-the0-api docs.the0.example.com /=trading-the0-docs"
+  "the0.example.com /=trading-the0-frontend:3000 api.the0.example.com /=trading-the0-api:3000 docs.the0.example.com /=trading-the0-docs:8080"
 check_routes "the Ingress omits the host of a disabled frontend" \
-  "api.the0.example.com /=trading-the0-api docs.the0.example.com /=trading-the0-docs" \
+  "api.the0.example.com /=trading-the0-api:3000 docs.the0.example.com /=trading-the0-docs:8080" \
   --set the0Frontend.enabled=false
 check_routes "the Ingress omits the host of disabled docs" \
-  "the0.example.com /=trading-the0-frontend api.the0.example.com /=trading-the0-api" \
+  "the0.example.com /=trading-the0-frontend:3000 api.the0.example.com /=trading-the0-api:3000" \
   --set the0Docs.enabled=false
 check_routes "a shared Ingress host routes to all its services" \
-  "one.example.com /=trading-the0-frontend /api=trading-the0-api /docs=trading-the0-docs /files=trading-the0-minio /custom=trading-the0-custom" \
+  "one.example.com /=trading-the0-frontend:3000 /api=trading-the0-api:3000 /docs=trading-the0-docs:8080 /files=trading-the0-minio:9000 /custom=trading-the0-custom:80" \
   --set-json "$shared_host"
 check_routes "a shared Ingress host keeps the routes of enabled components" \
-  "one.example.com /api=trading-the0-api /files=trading-the0-minio /custom=trading-the0-custom" \
+  "one.example.com /api=trading-the0-api:3000 /files=trading-the0-minio:9000 /custom=trading-the0-custom:80" \
   --set-json "$shared_host" --set the0Frontend.enabled=false --set the0Docs.enabled=false
 check_routes "a shared Ingress host loses only the route of a disabled api" \
-  "one.example.com /=trading-the0-frontend /docs=trading-the0-docs /files=trading-the0-minio /custom=trading-the0-custom" \
+  "one.example.com /=trading-the0-frontend:3000 /docs=trading-the0-docs:8080 /files=trading-the0-minio:9000 /custom=trading-the0-custom:80" \
   --set-json "$shared_host" --set the0Api.enabled=false
 check_routes "a shared Ingress host loses only the route of a disabled minio" \
-  "one.example.com /=trading-the0-frontend /api=trading-the0-api /docs=trading-the0-docs /custom=trading-the0-custom" \
+  "one.example.com /=trading-the0-frontend:3000 /api=trading-the0-api:3000 /docs=trading-the0-docs:8080 /custom=trading-the0-custom:80" \
   --set-json "$shared_host" --set minio.enabled=false
 check_routes "a shared Ingress host keeps a route to a service the chart does not control" \
-  "one.example.com /custom=trading-the0-custom" \
+  "one.example.com /custom=trading-the0-custom:80" \
   --set-json "$shared_host" --set the0Frontend.enabled=false --set the0Docs.enabled=false \
   --set the0Api.enabled=false --set minio.enabled=false
 
