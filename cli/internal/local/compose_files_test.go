@@ -140,7 +140,7 @@ func TestComposeDevOverlay_GivesTheApiNoExtraHosts(t *testing.T) {
 }
 
 // The stack is for local use only. Docker publishes a port without a host
-// address on every network interface. This includes the overlay because
+// address on every network interface. The test includes the overlay because
 // Compose adds its ports to the base file's ports.
 func TestComposeFiles_PublishPortsOnlyOnThisComputer(t *testing.T) {
 	files := map[string][]byte{"docker-compose.dev.yml": embeddedComposeDevFile}
