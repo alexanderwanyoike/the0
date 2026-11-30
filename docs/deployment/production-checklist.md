@@ -18,7 +18,7 @@ Use this checklist before exposing a the0 deployment to users or real broker cre
 
 ## Secrets
 
-- Generate a strong `JWT_SECRET`; the API fails startup when it is missing.
+- Generate a strong `JWT_SECRET`. The Helm chart has no default, so supply it in `global.existingSecret` or in `the0Api.env.JWT_SECRET`. The API fails startup when it is missing.
 - Replace default PostgreSQL, MongoDB, MinIO, and Redis credentials.
 - Keep broker and exchange credentials outside bot config until runtime secret storage is available.
 - Use Kubernetes Secrets, Sealed Secrets, External Secrets, or an equivalent secret manager for production clusters.
