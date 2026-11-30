@@ -3,8 +3,11 @@ set -euo pipefail
 
 mkdir -p reports summaries
 
+# Trivy renders the Helm chart to scan it and skips a chart that does not
+# render. The chart has no default JWT secret, so the scan supplies one.
 trivy fs \
   --scanners secret,misconfig \
+  --helm-set the0Api.env.JWT_SECRET=trivy-scan \
   --format json \
   --output reports/trivy-repo.json \
   --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL \
