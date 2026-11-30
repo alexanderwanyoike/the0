@@ -242,10 +242,10 @@ objects() {
 }
 
 component_cases=(
-  "frontend|the0Frontend.enabled|"
-  "docs|the0Docs.enabled|"
-  "api|the0Api.enabled|"
-  "minio|minio.enabled|PersistentVolumeClaim"
+  "frontend|the0Frontend.enabled"
+  "docs|the0Docs.enabled"
+  "api|the0Api.enabled"
+  "minio|minio.enabled"
 )
 
 for release in the0 the0-the0 trading; do
@@ -255,13 +255,13 @@ for release in the0 the0-the0 trading; do
   default_objects=$(objects "$rendering")
 
   for component_case in "${component_cases[@]}"; do
-    IFS='|' read -r component value extra_kind <<< "$component_case"
+    IFS='|' read -r component value <<< "$component_case"
     own_objects=$(
       {
         echo "Deployment/$fullname-$component"
         echo "Service/$fullname-$component"
         echo "Service/$fullname-$component-external"
-        if [[ -n "$extra_kind" ]]; then echo "$extra_kind/$fullname-$component-pvc"; fi
+        if [[ "$component" == minio ]]; then echo "PersistentVolumeClaim/$fullname-minio-pvc"; fi
       } | LC_ALL=C sort
     )
     # Without this, an incorrect name above would remove nothing from the
