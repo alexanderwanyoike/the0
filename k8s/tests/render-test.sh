@@ -209,6 +209,16 @@ check_refused() {
 check_refused "the chart refuses to render without a JWT secret"
 check_refused "the chart refuses to render with an empty JWT secret" \
   --set the0Api.env.JWT_SECRET=
+check_refused "the chart refuses to render with a blank JWT secret" \
+  --set-string "the0Api.env.JWT_SECRET=  "
+for published in your-jwt-secret-key CHANGEME; do
+  check_refused "the chart refuses a JWT secret that the chart published: $published" \
+    --set "the0Api.env.JWT_SECRET=$published"
+done
+for example in "$CHART_DIR"/examples/*.yaml; do
+  check_refused "the chart refuses an example with no JWT secret of its own: $(basename "$example")" \
+    -f "$example"
+done
 
 # The Secret must hold the supplied value, so a render alone is not enough.
 for example in "$CHART_DIR/values.yaml" "$CHART_DIR"/examples/*.yaml; do
