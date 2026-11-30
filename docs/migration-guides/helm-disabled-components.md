@@ -65,7 +65,7 @@ If you use `helm upgrade --reuse-values`, you must set the value to `true`. If y
 
 If a component must stay disabled, make sure that no other resource uses its Services. An example is an Ingress that is not part of the chart.
 
-If your own Service has the same name as a disabled component's Service, such as `the0-minio`, the chart's Ingress no longer sends traffic to it. Make your own Ingress for that Service.
+If your own Service has the same name as a disabled component's Service, such as `the0-minio`, the chart's Ingress no longer sends traffic to your Service. Make your own Ingress for it.
 
 ## Upgrade
 
@@ -85,5 +85,5 @@ kubectl get deploy,svc,ingress --namespace the0
 To get the frontend or docs back, set its `enabled` value to `true` and upgrade again. You do not need an earlier chart.
 
 ::: warning Do not enable MinIO to get its NodePort Service back
-If you use external storage, keep `minio.enabled: false`. If you set it to `true`, the platform uses the bundled store and not your external storage.
+If you use external storage, keep `minio.enabled: false`. If you set it to `true`, the platform uses the bundled MinIO and not your external storage.
 :::
