@@ -263,7 +263,8 @@ minikube delete
 cd k8s
 
 # Create local-only values with a new JWT secret.
-# If you run this step again, all active logins end.
+# If you run this step again, the secret changes. All active logins end when
+# the API restarts with the new secret.
 cat > minikube-values.local.yaml <<YAML
 the0Api:
   env:
