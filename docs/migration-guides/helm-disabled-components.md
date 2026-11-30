@@ -79,4 +79,8 @@ kubectl get deploy,svc,ingress --namespace the0
 
 ## Rolling Back
 
-To get a component back, set its `enabled` value to `true` and upgrade again. You do not need an earlier chart.
+To get the frontend or docs back, set its `enabled` value to `true` and upgrade again. You do not need an earlier chart.
+
+::: warning Do not enable MinIO to get its NodePort Service back
+If you use external storage, keep `minio.enabled: false`. If you set it to `true`, the platform uses the bundled store and not your external storage.
+:::
