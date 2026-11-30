@@ -4,7 +4,7 @@ The runtime is a unified container orchestration system for the0 platform that m
 
 ## Overview
 
-The runtime provides two deployment modes. **Docker mode** uses single-process services for local development and small deployments - bot-runner for live trading bots and bot-scheduler for cron-based scheduled execution. **Kubernetes mode** uses a controller-based deployment for production scale, managing bots as native K8s Pods and CronJobs.
+The runtime provides two deployment modes. **Docker mode** uses single-process services for local development and evaluation - bot-runner for live trading bots and bot-scheduler for cron-based scheduled execution. **Kubernetes mode** uses a controller-based deployment for servers and production, managing bots as native K8s Pods and CronJobs.
 
 ## The Execute Architecture
 

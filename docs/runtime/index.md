@@ -13,8 +13,8 @@ The runtime provides two deployment modes:
 
 | Mode | Use Case | Scale |
 |------|----------|-------|
-| **Docker Mode** | Local development, small deployments | Up to ~1000 bots per host |
-| **Kubernetes Mode** | Production scale, high availability | 10,000+ bots |
+| **Docker Mode** | Local development and evaluation | Up to ~1000 bots per host |
+| **Kubernetes Mode** | Servers and production | 10,000+ bots |
 
 ## The Execute Architecture
 
@@ -83,5 +83,5 @@ A universal runtime image includes all language runtimes and the `runtime` binar
 
 ## Next Steps
 
-- [Docker Mode](./docker-mode) - Learn about local development and small deployments
-- [Kubernetes Mode](./kubernetes-mode) - Learn about production-scale deployments
+- [Docker Mode](./docker-mode) - Learn how bots run in local development and evaluation
+- [Kubernetes Mode](./kubernetes-mode) - Learn how bots run on servers and in production

@@ -7,7 +7,7 @@ order: 1
 
 # Local Getting Started
 
-Use `the0 local` when you want a full platform stack on one machine. The CLI writes Docker Compose files to `~/.the0/compose/`, manages the root admin credentials, and starts the API, frontend, docs, runtime workers, and backing services.
+Use `the0 local` to run a full platform stack on your computer for local development or evaluation. The CLI writes Docker Compose files to `~/.the0/compose/`, manages the root admin credentials, and starts the API, frontend, docs, runtime workers, and backing services.
 
 ## Initialize
 

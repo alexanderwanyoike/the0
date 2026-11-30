@@ -1,11 +1,11 @@
 ---
 title: "Docker Mode"
-description: "Running bots with Docker - recommended for local development and small deployments"
+description: "Running bots with Docker for local development and evaluation"
 ---
 
 # Docker Mode
 
-Docker mode provides single-process services for running bots in containers. This is the recommended deployment for local development and small-to-medium deployments (up to ~1000 bots per host).
+Docker mode provides single-process services for running bots in containers. Use it only for local development and evaluation. For servers and production, use [Kubernetes mode](./kubernetes-mode).
 
 ## Architecture
 
@@ -152,5 +152,3 @@ NATS_URL=nats://localhost:4222         # NATS for real-time events
 | Memory overhead | ~100MB for 1000 bots |
 | Goroutines | 1 per bot + collectors |
 | Docker limit | ~1000 containers/host |
-
-**If you need more than 1000 bots: use [Kubernetes mode](./kubernetes-mode).**

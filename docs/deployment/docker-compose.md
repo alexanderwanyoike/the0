@@ -1,13 +1,17 @@
 ---
 title: "Docker Compose"
-description: "Deploy the0 platform with Docker Compose"
-tags: ["deployment", "docker", "self-hosted"]
+description: "Run the0 with Docker Compose for local development and evaluation"
+tags: ["deployment", "docker", "local"]
 order: 1
 ---
 
 # Docker Compose Deployment
 
-Docker Compose provides the fastest path to a running the0 platform. The `the0` CLI manages the full stack with a single command, making it ideal for local development, evaluation, and small self-hosted deployments.
+Docker Compose provides the fastest path to a running the0 platform. The `the0` CLI manages the full stack with a single command.
+
+::: warning For local use only
+Use Docker Compose only for local development and evaluation. Its default settings are for local use only. For a server or for production, install the Helm chart on [Kubernetes](./kubernetes).
+:::
 
 ## Prerequisites
 
@@ -140,7 +144,7 @@ The compose configuration is managed by the CLI at `~/.the0/compose/`. Key envir
 environment:
   POSTGRES_DB: the0_oss
   POSTGRES_USER: the0
-  POSTGRES_PASSWORD: the0_password  # Change in production
+  POSTGRES_PASSWORD: the0_password
 ```
 
 ### API Configuration
@@ -182,7 +186,7 @@ half the memory you can give the API.
 ```yaml
 environment:
   MINIO_ROOT_USER: the0admin
-  MINIO_ROOT_PASSWORD: the0password  # Change in production
+  MINIO_ROOT_PASSWORD: the0password
 ```
 
 ### Bot Execution Limits
@@ -297,16 +301,3 @@ docker system prune -a
 docker volume prune
 the0 local start
 ```
-
-## Production Considerations
-
-Docker Compose works for small production deployments with these adjustments:
-
-1. **Change all default passwords** - Update PostgreSQL, MongoDB, MinIO, and JWT secrets
-2. **Enable TLS** - Add a reverse proxy (nginx, traefik) for HTTPS termination
-3. **Configure backups** - Schedule regular database and storage backups
-4. **Set resource limits** - Add memory and CPU limits to all services
-5. **Enable health monitoring** - Configure external monitoring for service health
-6. **Restrict network access** - Infrastructure services should not be publicly accessible
-
-For multi-node deployments or high availability requirements, consider [Kubernetes](./kubernetes).
