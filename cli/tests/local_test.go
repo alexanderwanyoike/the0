@@ -373,6 +373,7 @@ func TestGenerateEnvFile_ReplacesUnsafeJWTSecret(t *testing.T) {
 		{"old default in quotes", "A=1\nJWT_SECRET=\"" + oldDefault + "\"\nB=2\n"},
 		{"old default with a comment", "A=1\nJWT_SECRET=" + oldDefault + " # note\nB=2\n"},
 		{"old default with Windows line endings", "A=1\r\nJWT_SECRET=" + oldDefault + "\r\nB=2\r\n"},
+		{"old default with export", "A=1\nexport JWT_SECRET=" + oldDefault + "\nB=2\n"},
 		{"empty value", "A=1\nJWT_SECRET=\nB=2\n"},
 		{"missing key", "A=1\nB=2"},
 	}
@@ -420,6 +421,33 @@ func TestGenerateEnvFile_KeepsCustomJWTSecret(t *testing.T) {
 
 			if got := generatedJWTSecret(t, dir); got != want {
 				t.Errorf("Expected JWT_SECRET to stay %q, got %q", want, got)
+			}
+		})
+	}
+}
+
+func TestGenerateEnvFile_KeepsCustomJWTSecretInEveryComposeForm(t *testing.T) {
+	for _, line := range []string{
+		"export JWT_SECRET=my-own-secret",
+		"JWT_SECRET = my-own-secret",
+		"JWT_SECRET: my-own-secret",
+	} {
+		t.Run(line, func(t *testing.T) {
+			dir := t.TempDir()
+			envPath := filepath.Join(dir, ".env")
+			if err := os.WriteFile(envPath, []byte(line+"\n"), 0600); err != nil {
+				t.Fatalf("Failed to write .env: %v", err)
+			}
+			if err := local.GenerateEnvFile(dir); err != nil {
+				t.Fatalf("GenerateEnvFile failed: %v", err)
+			}
+
+			data, err := os.ReadFile(envPath)
+			if err != nil {
+				t.Fatalf("Failed to read .env: %v", err)
+			}
+			if !strings.HasPrefix(string(data), line+"\n") || strings.Count(string(data), "JWT_SECRET") != 1 {
+				t.Errorf("Expected %q to stay the only JWT_SECRET line, got:\n%s", line, data)
 			}
 		})
 	}
