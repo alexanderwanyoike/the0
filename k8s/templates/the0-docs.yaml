@@ -1,4 +1,5 @@
-{{- if .Values.the0Docs.enabled }}
+{{- /* The reason for this condition is in the0-frontend.yaml. */}}
+{{- if ne (toString .Values.the0Docs.enabled) "false" }}
 ---
 apiVersion: v1
 kind: Service
