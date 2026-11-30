@@ -177,7 +177,7 @@ For this external-services configuration, `the0-secrets` must contain:
 | `mongo-url` | MongoDB connection string used by the runtime controller and GC |
 | `minio-access-key` | S3-compatible object storage access key |
 | `minio-secret-key` | S3-compatible object storage secret key |
-| `jwt-secret` | JWT signing secret shared by API and frontend |
+| `jwt-secret` | Secret that the API uses to sign login tokens |
 | `admin-password` | Password exposed to the API as `THE0_ADMIN_PASSWORD` |
 
 Your object storage endpoint must be S3-compatible. Create the buckets expected
