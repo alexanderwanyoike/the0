@@ -21,7 +21,7 @@ Before starting, ensure your system meets these requirements:
 Verify your Docker installation:
 
 ```bash
-docker --version
+docker version
 docker compose version
 ```
 
