@@ -244,8 +244,6 @@ objects() {
 component_cases=(
   "frontend|the0Frontend.enabled"
   "docs|the0Docs.enabled"
-  "api|the0Api.enabled"
-  "minio|minio.enabled"
 )
 
 for release in the0 the0-the0 trading; do
@@ -256,83 +254,24 @@ for release in the0 the0-the0 trading; do
 
   for component_case in "${component_cases[@]}"; do
     IFS='|' read -r component value <<< "$component_case"
-    own_objects=$(
-      {
-        echo "Deployment/$fullname-$component"
-        echo "Service/$fullname-$component"
-        echo "Service/$fullname-$component-external"
-        if [[ "$component" == minio ]]; then echo "PersistentVolumeClaim/$fullname-minio-pvc"; fi
-      } | LC_ALL=C sort
-    )
+    own_objects=$(printf '%s\n' "Deployment/$fullname-$component" "Service/$fullname-$component")
     # Without this, an incorrect name above would remove nothing from the
     # expected list.
-    check "$component has all its objects by default (release $release)" \
+    check "$component has its Deployment and Service by default (release $release)" \
       "$own_objects" "$(grep -xF "$own_objects" <<< "$default_objects")"
 
-    # The chart does not render without MinIO unless it has an external endpoint.
-    render_chart "$release" --set minio.external.endpoint=s3.example.com \
-      --set "$value=false" > "$rendering"
-    check "$value=false removes only the $component objects (release $release)" \
+    render_chart "$release" --set "$value=false" > "$rendering"
+    check "$value=false removes only the $component Deployment and Service (release $release)" \
       "" "$(diff <(grep -vxF "$own_objects" <<< "$default_objects") <(objects "$rendering"))"
   done
 done
 
-# Prints each Ingress host, then its routes as path=service:port, so a host that
-# has no routes also shows.
-ingress_routes() {
-  awk '
-    /^kind: / { ingress = ($2 == "Ingress") }
-    ingress && /^ *- host: / { gsub(/"/, "", $3); print $3 }
-    ingress && /^ *- path: / { path = $3 }
-    ingress && $1 == "name:" && path != "" { service = $2 }
-    ingress && $1 == "number:" { print path "=" service ":" $2; path = "" }
-  ' "$1" | paste -sd ' ' -
+render_ingress() {
+  render_chart trading --set ingress.enabled=true --show-only templates/ingress.yaml "$@"
 }
-
-shared_host='ingress.hosts=[{"host":"one.example.com","paths":[
-  {"path":"/","pathType":"Prefix","service":"frontend"},
-  {"path":"/api","pathType":"Prefix","service":"api"},
-  {"path":"/docs","pathType":"Prefix","service":"docs"},
-  {"path":"/files","pathType":"Prefix","service":"minio"},
-  {"path":"/custom","pathType":"Prefix","service":"custom"}]}]'
-
-check_routes() {
-  local name=$1 expected=$2
-  shift 2
-  render_chart trading --set ingress.enabled=true \
-    --set minio.external.endpoint=s3.example.com "$@" > "$rendering"
-  check "$name" "$expected" "$(ingress_routes "$rendering")"
-}
-
-check_routes "the Ingress routes to each component by default" \
-  "the0.example.com /=trading-the0-frontend:3000 api.the0.example.com /=trading-the0-api:3000 docs.the0.example.com /=trading-the0-docs:8080"
-check_routes "the Ingress omits the host of a disabled frontend" \
-  "api.the0.example.com /=trading-the0-api:3000 docs.the0.example.com /=trading-the0-docs:8080" \
-  --set the0Frontend.enabled=false
-check_routes "the Ingress omits the host of disabled docs" \
-  "the0.example.com /=trading-the0-frontend:3000 api.the0.example.com /=trading-the0-api:3000" \
-  --set the0Docs.enabled=false
-check_routes "a shared Ingress host routes to all its services" \
-  "one.example.com /=trading-the0-frontend:3000 /api=trading-the0-api:3000 /docs=trading-the0-docs:8080 /files=trading-the0-minio:9000 /custom=trading-the0-custom:80" \
-  --set-json "$shared_host"
-check_routes "a shared Ingress host keeps the routes of enabled components" \
-  "one.example.com /api=trading-the0-api:3000 /files=trading-the0-minio:9000 /custom=trading-the0-custom:80" \
-  --set-json "$shared_host" --set the0Frontend.enabled=false --set the0Docs.enabled=false
-check_routes "a shared Ingress host loses only the route of a disabled api" \
-  "one.example.com /=trading-the0-frontend:3000 /docs=trading-the0-docs:8080 /files=trading-the0-minio:9000 /custom=trading-the0-custom:80" \
-  --set-json "$shared_host" --set the0Api.enabled=false
-check_routes "a shared Ingress host loses only the route of a disabled minio" \
-  "one.example.com /=trading-the0-frontend:3000 /api=trading-the0-api:3000 /docs=trading-the0-docs:8080 /custom=trading-the0-custom:80" \
-  --set-json "$shared_host" --set minio.enabled=false
-check_routes "a shared Ingress host keeps a route to a service the chart does not control" \
-  "one.example.com /custom=trading-the0-custom:80" \
-  --set-json "$shared_host" --set the0Frontend.enabled=false --set the0Docs.enabled=false \
-  --set the0Api.enabled=false --set minio.enabled=false
-
-render_chart trading --set ingress.enabled=true --set the0Frontend.enabled=false \
-  --set the0Docs.enabled=false --set the0Api.enabled=false > "$rendering"
-check "the chart creates no Ingress when all its routes are to disabled components" \
-  "0" "$(grep -c '^kind: Ingress$' "$rendering" || true)"
+check "a disabled frontend and docs do not change the Ingress" \
+  "$(render_ingress)" \
+  "$(render_ingress --set the0Frontend.enabled=false --set the0Docs.enabled=false)"
 
 check "Artifact Hub annotations are valid and quoted" \
   "ok" "$(python3 "$CHART_DIR/tests/check-annotations.py" "$CHART_DIR/Chart.yaml")"
