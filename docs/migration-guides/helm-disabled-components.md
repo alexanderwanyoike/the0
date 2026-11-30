@@ -1,0 +1,82 @@
+---
+title: "Helm Chart: Disabled Components"
+description: "The Helm chart removes the resources of components that your values disable"
+tags: ["migration", "deployment", "kubernetes", "helm"]
+order: 4
+---
+
+# Helm Chart: Disabled Components
+
+Chart 0.20.0 and earlier ignore `the0Frontend.enabled: false` and `the0Docs.enabled: false`. Later charts obey these values. If your values already contain one of them, the upgrade removes that component.
+
+The default values do not change. If all your components are enabled, you do not need to act.
+
+## Who Must Act
+
+Find the values that your release uses:
+
+```bash
+helm get values the0 --namespace the0 --all -o yaml
+```
+
+Also examine the values files that you will use for the upgrade. Read the next section if one of these values is `false`:
+
+- `the0Frontend.enabled`
+- `the0Docs.enabled`
+- `the0Api.enabled`
+- `minio.enabled`
+
+## What Changes
+
+| Value set to `false` | Removed from the release |
+| --- | --- |
+| `the0Frontend.enabled` | The frontend Deployment, Service and NodePort Service |
+| `the0Docs.enabled` | The docs Deployment, Service and NodePort Service |
+| `the0Api.enabled` | The API NodePort Service. Earlier charts already omit the Deployment and Service |
+| `minio.enabled` | The MinIO NodePort Service. Earlier charts already omit the Deployment and Service |
+
+The chart creates NodePort Services only if `externalServices.enabled` is `true`.
+
+If `ingress.enabled` is `true`, the Ingress also changes:
+
+- It has no paths to the `frontend`, `docs`, `api` or `minio` service when that component is disabled.
+- It has no hosts that have no paths left.
+- The chart does not create the Ingress if no hosts are left.
+- Paths to other service names do not change.
+- The `ingress.tls` entries do not change. If a host is removed, also remove it from `ingress.tls` if you do not use it.
+
+If you disable the frontend, the web app is not available. The API, the CLI and bots continue to work. The frontend and docs do not store data, so the upgrade does not remove data.
+
+## Before You Upgrade
+
+To keep the frontend or the docs, remove the `enabled: false` value or set it to `true`:
+
+```yaml
+the0Frontend:
+  enabled: true
+the0Docs:
+  enabled: true
+```
+
+If you use `helm upgrade --reuse-values`, you must set the value to `true`. If you only remove it from your values file, Helm continues to use the old value.
+
+If a component must stay disabled, make sure that no other resource uses its Services. An example is an Ingress that is not part of the chart.
+
+If your own Service has the same name as a disabled component's Service, such as `the0-minio`, the chart's Ingress no longer sends traffic to it. Make your own Ingress for that Service.
+
+## Upgrade
+
+```bash
+helm repo update
+helm upgrade the0 the0/the0 --namespace the0 -f values.yaml
+```
+
+Then make sure that the release has only the components that you want:
+
+```bash
+kubectl get deploy,svc,ingress --namespace the0
+```
+
+## Rolling Back
+
+To get a component back, set its `enabled` value to `true` and upgrade again. You do not need an earlier chart.

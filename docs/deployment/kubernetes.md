@@ -207,6 +207,10 @@ set `the0Api.env.JWT_SECRET` to your own secret value, or the upgrade fails. See
 [Helm Chart: Required JWT Secret](/migration-guides/helm-jwt-secret) before you
 upgrade from chart 0.20.0 or earlier.
 
+If your values set `enabled: false` for the frontend, docs, API or MinIO, see
+[Helm Chart: Disabled Components](/migration-guides/helm-disabled-components)
+before you upgrade from chart 0.20.0 or earlier.
+
 Then upgrade through Helm:
 
 ```bash
