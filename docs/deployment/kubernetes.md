@@ -8,7 +8,7 @@ order: 2
 # Kubernetes Deployment
 
 
-Kubernetes deployment provides production-ready orchestration for the0 platform. Use the Helm chart on Kubernetes for all servers and production deployments. You can use a single-node cluster, or use more nodes for scaling and high availability.
+Kubernetes deployment provides production-ready orchestration for the0 platform. Use the Helm chart on Kubernetes for all servers and production deployments. You can use a cluster with one node or more.
 
 The runtime uses a **controller pattern** in Kubernetes mode: each bot becomes its own Pod, and the controller manages the lifecycle by comparing desired state (MongoDB) with actual state (Pods) and making corrections.
 
