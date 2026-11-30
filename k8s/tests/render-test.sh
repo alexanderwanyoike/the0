@@ -190,6 +190,40 @@ for release in the0 the0-the0 trading; do
     "$container_port" "${query_url##*:}"
 done
 
+# These call helm directly, because render_chart always supplies a secret.
+jwt_error="the0Api.env.JWT_SECRET is missing"
+
+check_refused() {
+  local name=$1 output result
+  shift
+  if output=$(helm template the0 "$CHART_DIR" "$@" 2>&1); then
+    result="rendered"
+  elif [[ "$output" == *"$jwt_error"* ]]; then
+    result="refused"
+  else
+    result="failed with another error: $output"
+  fi
+  check "$name" "refused" "$result"
+}
+
+check_refused "the chart refuses to render without a JWT secret"
+check_refused "the chart refuses to render with an empty JWT secret" \
+  --set the0Api.env.JWT_SECRET=
+
+# The Secret must hold the supplied value, so a render alone is not enough.
+for example in "$CHART_DIR/values.yaml" "$CHART_DIR"/examples/*.yaml; do
+  check "the chart's Secret holds the supplied JWT secret: $(basename "$example")" \
+    'jwt-secret: "render-test-secret"' \
+    "$(render_chart the0 -f "$example" --show-only templates/secrets.yaml | awk '/jwt-secret:/ { print $1, $2 }')"
+done
+
+helm template the0 "$CHART_DIR" --set global.existingSecret=team-secrets > "$rendering"
+check "global.existingSecret renders without a JWT secret value and creates no Secret" \
+  "0" "$(grep -c '^kind: Secret$' "$rendering" || true)"
+check "the api reads the JWT secret from global.existingSecret" \
+  "team-secrets jwt-secret" \
+  "$(awk '/- name: JWT_SECRET$/ { env = 1 } env && $1 == "name:" { name = $2 } env && $1 == "key:" { print name, $2; exit }' "$rendering")"
+
 check "Artifact Hub annotations are valid and quoted" \
   "ok" "$(python3 "$CHART_DIR/tests/check-annotations.py" "$CHART_DIR/Chart.yaml")"
 
