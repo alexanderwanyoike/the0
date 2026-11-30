@@ -349,9 +349,6 @@ services:
       CLI_INSTALL_BASE_URL: http://localhost:3001
       NEXT_PUBLIC_CLI_INSTALL_BASE_URL: http://localhost:3001
 
-      # JWT configuration (for admin auth middleware)
-      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
-
       # App configuration
       NEXT_PUBLIC_APP_NAME: "the0"
       NEXT_PUBLIC_APP_VERSION: "1.0.0"

@@ -15,7 +15,6 @@ services:
       CLI_DOWNLOAD_BASE_URL: https://github.com/your-org/the0-oss/releases/download
       CLI_INSTALL_BASE_URL: http://localhost:3001
       NEXT_PUBLIC_CLI_INSTALL_BASE_URL: http://localhost:3001
-      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
       NEXT_PUBLIC_APP_NAME: "the0"
       NEXT_PUBLIC_APP_VERSION: "1.0.0"
       NEXT_BASE_URL: http://localhost:3001
