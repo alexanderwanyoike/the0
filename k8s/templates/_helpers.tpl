@@ -235,6 +235,19 @@ MinIO secret key
 {{- end }}
 
 {{/*
+JWT secret for the chart's Secret. The old default and the examples'
+placeholder are public, so they count as missing. An empty default is not
+enough, because `helm upgrade --reuse-values` keeps the old chart's defaults.
+*/}}
+{{- define "the0.jwtSecret" -}}
+{{- $secret := .Values.the0Api.env.JWT_SECRET | default "" | toString -}}
+{{- if has (trim $secret) (list "" "your-jwt-secret-key" "CHANGEME") -}}
+{{- fail "the0Api.env.JWT_SECRET is missing or is a placeholder. Set it to your own secret value, or set global.existingSecret to a Secret with all the chart credentials, including jwt-secret." -}}
+{{- end -}}
+{{- $secret -}}
+{{- end }}
+
+{{/*
 Secret name — returns global.existingSecret if set, otherwise the auto-generated secret name.
 */}}
 {{- define "the0.secretName" -}}

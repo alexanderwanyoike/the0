@@ -8,11 +8,7 @@ order: 2
 # Kubernetes Deployment
 
 
-Kubernetes deployment provides production-ready orchestration for the0 platform. Use Kubernetes mode when:
-
-- Deploying across multiple nodes
-- High availability is required
-- You need K8s-native observability and management
+Kubernetes deployment provides production-ready orchestration for the0 platform. Use the Helm chart on Kubernetes for all servers and production deployments. You can use a cluster with one node or more.
 
 The runtime uses a **controller pattern** in Kubernetes mode: each bot becomes its own Pod, and the controller manages the lifecycle by comparing desired state (MongoDB) with actual state (Pods) and making corrections.
 
@@ -66,6 +62,10 @@ Create the namespace and credentials Secret. This example uses one Secret named
 `the0-secrets` for database, object storage, JWT, and root admin credentials.
 For production, create the same Secret through your normal secret workflow such
 as Sealed Secrets, External Secrets, or a protected Secret manifest.
+
+The API signs login tokens with the JWT secret. Make one with
+`openssl rand -hex 32`, and keep it for later upgrades. A new JWT secret ends
+all active logins.
 
 Use connection strings from your backing services. The expected formats are:
 
@@ -177,7 +177,7 @@ For this external-services configuration, `the0-secrets` must contain:
 | `mongo-url` | MongoDB connection string used by the runtime controller and GC |
 | `minio-access-key` | S3-compatible object storage access key |
 | `minio-secret-key` | S3-compatible object storage secret key |
-| `jwt-secret` | JWT signing secret shared by API and frontend |
+| `jwt-secret` | Secret that the API uses to sign login tokens |
 | `admin-password` | Password exposed to the API as `THE0_ADMIN_PASSWORD` |
 
 Your object storage endpoint must be S3-compatible. Create the buckets expected
@@ -197,6 +197,11 @@ This installs the latest chart version. The chart's `appVersion` determines the 
 ## Upgrading Existing Installations
 
 Before upgrading to v1.14.0 or later, configure `THE0_ADMIN_EMAIL` and `THE0_ADMIN_PASSWORD` for the deployment-managed root admin. Use the email of the user that should become the root admin, and provide the password from a Secret as shown above.
+
+The chart has no default JWT secret. If you do not use `global.existingSecret`,
+set `the0Api.env.JWT_SECRET` to your own secret value, or the upgrade fails. See
+[Helm Chart: Required JWT Secret](/migration-guides/helm-jwt-secret) before you
+upgrade from chart 0.20.0 or earlier.
 
 Then upgrade through Helm:
 
@@ -253,11 +258,14 @@ minikube delete
 ```bash
 cd k8s
 
-# Create local-only root admin values
-cat > minikube-values.local.yaml <<'YAML'
+# Create local-only values with a new JWT secret.
+# If you run this step again, the secret changes. All active logins end when
+# the API restarts with the new secret.
+cat > minikube-values.local.yaml <<YAML
 the0Api:
   env:
     THE0_ADMIN_EMAIL: "admin@example.com"
+    JWT_SECRET: "$(openssl rand -hex 32)"
   extraEnv:
     - name: THE0_ADMIN_PASSWORD
       valueFrom:
@@ -427,7 +435,7 @@ global:
   existingSecret: ""      # Name of an existing K8s Secret with credentials
 ```
 
-Set `global.existingSecret` to the name of a pre-existing Kubernetes Secret containing your database URLs, object storage keys, and JWT secret. When set, the chart skips creating its own Secret and uses yours instead.
+Set `global.existingSecret` to the name of a pre-existing Kubernetes Secret containing your database URLs, object storage keys, and JWT secret. When set, the chart skips creating its own Secret and uses yours instead. If you do not set it, you must set `the0Api.env.JWT_SECRET` to your own secret value. The chart does not render if that value is missing or is a placeholder.
 
 ### Infrastructure Services
 
@@ -466,7 +474,7 @@ the0Api:
   port: 3000
   env:
     DATABASE_URL: "postgresql://the0:the0_password@the0-postgres:5432/the0_oss"
-    JWT_SECRET: "your-jwt-secret-key"
+    JWT_SECRET: ""  # Required without global.existingSecret
     # ... other environment variables
   resources:
     requests:
@@ -476,6 +484,10 @@ the0Api:
       memory: 1Gi
       cpu: 1000m
 ```
+
+The frontend and docs are on by default. To turn one off, set `the0Frontend.enabled` or `the0Docs.enabled` to `false`. The chart then does not create its Deployment and Service. The NodePort Services and the Ingress do not change.
+
+Chart 0.20.0 and earlier ignored these two values. If your values set one to `false` but you use that component, set it to `true` before you upgrade.
 
 ### Runtime Controller Configuration
 
@@ -670,9 +682,9 @@ kubectl logs <pod-name> -n the0 --previous  # Previous container logs
 
 | Feature | Docker Compose | Kubernetes |
 |---------|----------------|------------|
-| Setup command | `the0 local start` | `minikube` + `kubectl` + `helm` |
+| Setup command | `the0 local start` | `kubectl` + `helm` |
 | Bot model | Containers on single host | Pod per bot |
-| Recommended for | Single-host deployments | Multi-node, HA |
+| Use for | Local development and evaluation | Servers and production |
 | Infrastructure | Included | Included (configurable) |
 | Bot scaling | Single-process reconciliation | Controller + Pods |
 | Health checks | Application level | Liveness + readiness probes |
@@ -680,4 +692,4 @@ kubectl logs <pod-name> -n the0 --previous  # Previous container logs
 | Persistence | Docker volumes | PersistentVolumes |
 | Complexity | Simple | More complex |
 
-Use Docker Compose for development and single-host production. Use Kubernetes when you need multi-node scaling or high availability.
+Use Docker Compose only for local development and evaluation. Use Kubernetes for servers and production.

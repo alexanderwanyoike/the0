@@ -147,7 +147,10 @@ the0Api:
     NODE_ENV: "development"
     PORT: "3000"
     FRONTEND_URL: "http://the0.local:30001"
-    JWT_SECRET: "your-jwt-secret-key"
+    # Signs login tokens. The chart has no default and does not render without
+    # it, unless global.existingSecret is set. A new value ends all active
+    # logins.
+    JWT_SECRET: ""
     JWT_EXPIRES_IN: "7d"
     # Required root admin email. Set THE0_ADMIN_PASSWORD through extraEnv with
     # a Secret reference; the API fails startup when either value is missing.
@@ -199,7 +202,6 @@ the0Frontend:
     NEXT_PUBLIC_APP_VERSION: "1.0.0"
     NEXT_BASE_URL: "http://the0.local:30001"
     NODE_ENV: "development"
-    JWT_SECRET: "your-jwt-secret-key"
   resources:
     requests:
       memory: 256Mi

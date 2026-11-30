@@ -2,7 +2,7 @@
 
 The Kubernetes mode provides a controller-based deployment for running bots at scale. Each bot becomes its own Pod, leveraging Kubernetes for scheduling, health checks, and automatic restarts.
 
-Use Kubernetes mode when running more than ~1000 bots per host, when high availability is required, or when you need K8s-native observability and management.
+Use Kubernetes mode for all servers and production deployments.
 
 ## Architecture
 

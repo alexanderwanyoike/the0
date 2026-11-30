@@ -1,13 +1,17 @@
 ---
 title: "Docker Compose"
-description: "Deploy the0 platform with Docker Compose"
-tags: ["deployment", "docker", "self-hosted"]
+description: "Run the0 with Docker Compose for local development and evaluation"
+tags: ["deployment", "docker", "local"]
 order: 1
 ---
 
 # Docker Compose Deployment
 
-Docker Compose provides the fastest path to a running the0 platform. The `the0` CLI manages the full stack with a single command, making it ideal for local development, evaluation, and small self-hosted deployments.
+Docker Compose provides the fastest path to a running the0 platform. The `the0` CLI manages the full stack with a single command.
+
+::: warning For local use only
+Use Docker Compose only for local development and evaluation. Its default settings are for local use only. For a server or for production, install the Helm chart on [Kubernetes](./kubernetes).
+:::
 
 ## Prerequisites
 
@@ -140,14 +144,14 @@ The compose configuration is managed by the CLI at `~/.the0/compose/`. Key envir
 environment:
   POSTGRES_DB: the0_oss
   POSTGRES_USER: the0
-  POSTGRES_PASSWORD: the0_password  # Change in production
+  POSTGRES_PASSWORD: the0_password
 ```
 
 ### API Configuration
 
 ```yaml
 environment:
-  JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+  JWT_SECRET: ${JWT_SECRET}
   JWT_EXPIRES_IN: 24h
   THE0_ADMIN_EMAIL: admin@example.com
   THE0_ADMIN_PASSWORD: root-admin-password
@@ -156,6 +160,21 @@ environment:
   SWAGGER_ENABLED: "true"
   CUSTOM_BOT_UPLOAD_MAX_BYTES: "2147483648"
 ```
+
+The API reads `JWT_SECRET` from `~/.the0/compose/.env`. `the0 local init` writes
+a random value for each new install and keeps that value when you run it again.
+If an existing `.env` has the old default value, or has no value,
+`the0 local init` replaces it with a random value. It does not change a value
+that you set. If your shell also sets `JWT_SECRET`, Compose uses the shell value.
+
+When the API starts with a different `JWT_SECRET`, all active logins end and
+users must sign in again. This also occurs after the first update from a version
+that did not read `JWT_SECRET` from `.env`. API keys continue to work.
+
+To get the update, run `the0 local init` in the same mode as before, then run
+`the0 local start`. For hot reload, also run `the0 local dev` after that. If you
+build from source, use `the0 local init --source /path/to/the0`. Without `--source`, the stack changes
+to the prebuilt images.
 
 `CUSTOM_BOT_UPLOAD_MAX_BYTES` limits each custom bot ZIP upload to 2 GiB by
 default. Set a positive integer number of bytes in `~/.the0/compose/.env` and
@@ -182,7 +201,7 @@ half the memory you can give the API.
 ```yaml
 environment:
   MINIO_ROOT_USER: the0admin
-  MINIO_ROOT_PASSWORD: the0password  # Change in production
+  MINIO_ROOT_PASSWORD: the0password
 ```
 
 ### Bot Execution Limits
@@ -297,16 +316,3 @@ docker system prune -a
 docker volume prune
 the0 local start
 ```
-
-## Production Considerations
-
-Docker Compose works for small production deployments with these adjustments:
-
-1. **Change all default passwords** - Update PostgreSQL, MongoDB, MinIO, and JWT secrets
-2. **Enable TLS** - Add a reverse proxy (nginx, traefik) for HTTPS termination
-3. **Configure backups** - Schedule regular database and storage backups
-4. **Set resource limits** - Add memory and CPU limits to all services
-5. **Enable health monitoring** - Configure external monitoring for service health
-6. **Restrict network access** - Infrastructure services should not be publicly accessible
-
-For multi-node deployments or high availability requirements, consider [Kubernetes](./kubernetes).

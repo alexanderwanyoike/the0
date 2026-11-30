@@ -68,7 +68,7 @@ Commit the sealed manifest and let Flux apply it. After the Secret changes in th
 Rotate database, object storage, NATS, Redis, and JWT secrets one at a time:
 
 1. Create or seal the new secret value.
-2. Apply it to the cluster or host.
+2. Apply it to the cluster.
 3. Restart the consuming service.
 4. Confirm health checks and login still work.
 5. Remove the old value from the external provider after consumers have moved.

@@ -6,7 +6,7 @@ order: 5
 
 # Platform Deployment
 
-the0 platform consists of multiple services that work together to provide bot development, deployment, and execution capabilities. This section covers how to deploy the platform itself, whether for local development, self-hosted production, or cloud environments.
+the0 platform consists of multiple services that work together to provide bot development, deployment, and execution capabilities. This section covers how to deploy the platform itself, for local development, evaluation, and production.
 
 ## Architecture Overview
 
@@ -29,21 +29,17 @@ The runtime services use a **reconciliation loop** pattern: they periodically co
 
 ## Deployment Options
 
-### Docker Compose (Recommended)
+### Docker Compose (Local Development And Evaluation)
 
-Docker Compose provides the simplest and most tested path to running the0. A single `make up` command starts all services with sensible defaults. This approach works well for:
-
-- Local development
-- Small teams and evaluation
-- Self-hosted production on a single host
+Docker Compose is the simplest way to run the0 on your computer. `the0 local start` starts all services with default settings for local use. Use it only for local development and evaluation.
 
 See [Docker Compose Deployment](./docker-compose) for setup instructions.
 
 For the CLI-managed local workflow, see [Local Getting Started](./local-getting-started).
 
-### Kubernetes (Multi-Node & HA)
+### Kubernetes (Servers And Production)
 
-Kubernetes mode is for deployments that need multi-node scaling or high availability. The runtime controller manages bots as individual Pods, leveraging K8s for scheduling, health checks, and automatic restarts.
+Use the Helm chart on Kubernetes for all servers and production deployments. A single-node cluster is sufficient if you do not need high availability. The runtime controller manages bots as individual Pods, leveraging K8s for scheduling, health checks, and automatic restarts.
 
 See [Kubernetes Deployment](./kubernetes) for setup instructions.
 
@@ -63,7 +59,8 @@ Upgrading from an older deployment requires an explicit migration step. See the 
 | Scenario | Recommended Deployment |
 |----------|----------------------|
 | Local development | Docker Compose |
-| Single-host production | Docker Compose |
+| Evaluation | Docker Compose |
+| Single-server production | Kubernetes (single-node cluster) |
 | Multi-node clusters | Kubernetes |
 | High availability required | Kubernetes |
 
@@ -75,11 +72,6 @@ The platform's resource requirements depend on the number of bots and execution 
 - 4 CPU cores
 - 8GB RAM
 - 20GB disk space
-
-**Production (Docker Compose)**:
-- 8+ CPU cores
-- 16GB+ RAM
-- 100GB+ disk space
 
 **Production (Kubernetes)**:
 - 8+ CPU cores across nodes

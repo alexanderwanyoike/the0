@@ -7,7 +7,7 @@ description: "Running bots at scale with Kubernetes - recommended for production
 
 Kubernetes mode provides a controller-based deployment for running bots at scale. Each bot becomes its own Pod, leveraging Kubernetes for scheduling, health checks, and automatic restarts.
 
-Use Kubernetes mode when running more than ~1000 bots per host, when high availability is required, or when you need K8s-native observability and management.
+Use Kubernetes mode for all servers and production deployments. You can use a cluster with one node or more.
 
 ## Architecture
 
@@ -136,14 +136,7 @@ For scheduled bots, queries create ephemeral K8s Jobs:
 
 ## Quick Start
 
-For local development with Minikube:
-
-```bash
-cd k8s
-make minikube-up
-```
-
-This starts Minikube with the controller and all dependencies.
+For local development, follow the [minikube guide](/deployment/kubernetes#quick-start-with-minikube). It makes the required values and Secret, then starts the controller and all dependencies.
 
 ## Environment Variables
 
@@ -174,9 +167,9 @@ MINIO_QUERY_RESULTS_BUCKET=query-results # Bucket query pods write results to an
 ./runtime controller --namespace the0 --reconcile-interval 30s
 ```
 
-## When to Use Kubernetes Mode
+## Benefits of Kubernetes Mode
 
-Choose Kubernetes mode when you need:
+Kubernetes mode provides:
 
 - **Scale**: More than 1000 bots
 - **High Availability**: Automatic pod rescheduling on node failure

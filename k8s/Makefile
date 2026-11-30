@@ -37,7 +37,7 @@ check-minikube-deps: ## Check if required tools are installed for minikube
 
 # Minikube lifecycle management
 .PHONY: minikube-up
-minikube-up: check-minikube-deps ## Build, deploy and show service URLs (simplified)
+minikube-up: check-minikube-deps ## Build, deploy and show service URLs (use VALUES=minikube-values.local.yaml)
 	@echo "🏗️  Starting minikube deployment..."
 	@minikube start --memory=4096 --cpus=4 --disk-size=20g --driver=docker 2>/dev/null || echo "Minikube already running"
 	@echo "⏳ Waiting for minikube cluster to be ready..."
@@ -121,17 +121,17 @@ minikube-start: ## Start stopped minikube
 	@echo "✅ Minikube started."
 
 .PHONY: minikube-restart
-minikube-restart: minikube-down minikube-up ## Quick restart (rebuild and redeploy)
+minikube-restart: minikube-down minikube-up ## Quick restart (rebuild and redeploy, use VALUES=minikube-values.local.yaml)
 
 
 .PHONY: minikube
-minikube: minikube-up ## Alias for minikube-up (backward compatibility)
+minikube: minikube-up ## Alias for minikube-up (use VALUES=minikube-values.local.yaml)
 
 # Kubernetes-Native Controller Mode
 # Uses K8s Pods and CronJobs instead of Docker-in-Docker
 
 .PHONY: minikube-controller
-minikube-controller: check-minikube-deps ## Deploy in K8s-native controller mode (no Docker-in-Docker)
+minikube-controller: check-minikube-deps ## Deploy in K8s-native controller mode (use VALUES=minikube-values.local.yaml)
 	@echo "🏗️  Starting minikube deployment in controller mode..."
 	@minikube start --memory=4096 --cpus=4 --disk-size=20g --driver=docker 2>/dev/null || echo "Minikube already running"
 	@echo "⏳ Enabling registry addon for bot images..."
@@ -251,9 +251,9 @@ remove-hosts: ## Remove the0.local hostnames from /etc/hosts
 
 # Production deployment (assumes external infrastructure)
 .PHONY: deploy
-deploy: check-deps ## Deploy to production cluster (use VALUES=examples/aws-production.yaml)
+deploy: check-deps ## Deploy to production cluster (use VALUES=<your copy of a file in examples/>)
 ifndef VALUES
-	$(error VALUES is required for production deploy. Usage: make deploy VALUES=examples/aws-production.yaml)
+	$(error VALUES is required for production deploy. Copy a file from examples/, set your own values, then run: make deploy VALUES=<your copy>)
 endif
 	@echo "🚀 Deploying to production cluster..."
 	@kubectl create namespace $(NAMESPACE) --dry-run=client -o yaml | kubectl apply -f -
@@ -264,7 +264,7 @@ endif
 	@echo "✅ Production deployment completed!"
 
 .PHONY: template
-template: ## Render templates locally (use VALUES=examples/aws-production.yaml)
+template: ## Render templates locally (use VALUES=<your values file>)
 	@helm template $(RELEASE_NAME) $(CHART_PATH) $(if $(VALUES),-f "$(VALUES)",)
 
 # Status and logs
