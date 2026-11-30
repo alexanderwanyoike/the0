@@ -139,7 +139,7 @@ API keys are 32 random bytes, so they can't be guessed, but a key can do everyth
 ## Runtime Safety
 
 - Set bot memory and CPU limits.
-- Keep runtime workers on nodes where Kubernetes permissions are intentional and isolated.
+- Keep the bot controller's ServiceAccount permissions intentional and limited to its namespace.
 - Monitor API, runtime, database, NATS, and object storage health.
 - Confirm completed scheduled jobs and pods are cleaned up in Kubernetes deployments.
 
