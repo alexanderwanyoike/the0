@@ -253,11 +253,13 @@ minikube delete
 ```bash
 cd k8s
 
-# Create local-only root admin values
-cat > minikube-values.local.yaml <<'YAML'
+# Create local-only values with a new JWT secret.
+# If you run this step again, all active logins end.
+cat > minikube-values.local.yaml <<YAML
 the0Api:
   env:
     THE0_ADMIN_EMAIL: "admin@example.com"
+    JWT_SECRET: "$(openssl rand -hex 32)"
   extraEnv:
     - name: THE0_ADMIN_PASSWORD
       valueFrom:
