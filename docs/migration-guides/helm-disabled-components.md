@@ -40,10 +40,10 @@ The chart creates NodePort Services only if `externalServices.enabled` is `true`
 If `ingress.enabled` is `true`, the Ingress also changes:
 
 - It has no paths to the `frontend`, `docs`, `api` or `minio` service when that component is disabled.
-- It has no hosts that have no paths left.
+- The chart omits a host that has no paths left.
 - The chart does not create the Ingress if no hosts are left.
 - Paths to other service names do not change.
-- The `ingress.tls` entries do not change. If a host is removed, also remove it from `ingress.tls` if you do not use it.
+- The `ingress.tls` entries do not change. If the upgrade removes a host that you no longer use, also remove that host from `ingress.tls`.
 
 If you disable the frontend, the web app is not available. The API, the CLI and bots continue to work. The frontend and docs do not store data, so the upgrade does not remove data.
 
