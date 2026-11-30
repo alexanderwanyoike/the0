@@ -31,8 +31,8 @@ USER 0
 
 RUN mkdir -p /var/cache/nginx /var/run/nginx \
     && touch /var/run/nginx.pid \
-    && chown -R 1000:1000 /var/cache/nginx /var/run/nginx /var/run/nginx.pid
+    && chown -R 65532:65532 /var/cache/nginx /var/run/nginx /var/run/nginx.pid
 
-USER 1000:1000
+USER 65532:65532
 
 EXPOSE 8080
