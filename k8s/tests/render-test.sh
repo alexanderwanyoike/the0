@@ -256,11 +256,15 @@ for release in the0 the0-the0 trading; do
     render_chart "$release" > "$rendering"
     check "$component has its Deployment and Service by default (release $release)" \
       "Deployment Service" "$(objects_named "$rendering" "$fullname-$component")"
+    check "$component has its NodePort Service by default (release $release)" \
+      "Service" "$(objects_named "$rendering" "$fullname-$component-external")"
 
     render_chart "$release" --set minio.external.endpoint=s3.example.com \
       --set "$value=false" > "$rendering"
     check "$value=false removes the Deployment and Service (release $release)" \
       "" "$(objects_named "$rendering" "$fullname-$component")"
+    check "$value=false removes the NodePort Service (release $release)" \
+      "" "$(objects_named "$rendering" "$fullname-$component-external")"
   done
 done
 
