@@ -73,5 +73,5 @@ Rotate database, object storage, NATS, Redis, and JWT secrets one at a time:
 4. Confirm health checks and login still work.
 5. Remove the old value from the external provider after consumers have moved.
 
-For `JWT_SECRET`, all existing API tokens become invalid after rotation. Plan a user re-login window and rotate API keys separately if required.
+For `JWT_SECRET`, all active logins end when the API starts with the new value. Plan a time for users to sign in again. API keys continue to work. If you must also replace them, do it separately. For the Helm chart, see [Helm Chart: Required JWT Secret](/migration-guides/helm-jwt-secret).
 
