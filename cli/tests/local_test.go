@@ -431,6 +431,8 @@ func TestGenerateEnvFile_KeepsCustomJWTSecretInEveryComposeForm(t *testing.T) {
 		"export JWT_SECRET=my-own-secret",
 		"JWT_SECRET = my-own-secret",
 		"JWT_SECRET: my-own-secret",
+		"JWT_SECRET= #my-own-secret",
+		"JWT_SECRET=\"\nmy-own\nsecret\"",
 	} {
 		t.Run(line, func(t *testing.T) {
 			dir := t.TempDir()
