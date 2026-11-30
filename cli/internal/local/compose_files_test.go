@@ -89,9 +89,20 @@ func TestComposeFiles_RuntimeServicesReadTheApisSettings(t *testing.T) {
 // deliberately different (the api reaches MinIO through the host).
 func TestComposeDevOverlay_LeavesSharedSettingsToTheBaseFile(t *testing.T) {
 	api := loadCompose(t, embeddedComposeDevFile, nil)["the0-api"].Environment
-	for _, name := range []string{"NATS_URLS", "NATS_URL", "LOG_BUCKET", "CUSTOM_BOTS_BUCKET", "RUNTIME_QUERY_URL"} {
+	for _, name := range []string{"NATS_URLS", "NATS_URL", "LOG_BUCKET", "CUSTOM_BOTS_BUCKET", "RUNTIME_QUERY_URL", "JWT_SECRET"} {
 		if value, ok := api[name]; ok {
 			t.Errorf("docker-compose.dev.yml sets the api's %s to %q; leave it to docker-compose.yml", name, value)
+		}
+	}
+}
+
+func TestComposeFiles_ApiReadsJWTSecretFromEnvFile(t *testing.T) {
+	for name, file := range baseComposeFiles {
+		for _, want := range []string{"", "secret-from-env-file"} {
+			services := loadCompose(t, file, map[string]string{"JWT_SECRET": want})
+			if got := services["the0-api"].Environment["JWT_SECRET"]; got != want {
+				t.Errorf("%s: api JWT_SECRET = %q when .env sets %q", name, got, want)
+			}
 		}
 	}
 }
