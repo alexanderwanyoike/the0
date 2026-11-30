@@ -1,4 +1,23 @@
 {{- if .Values.ingress.enabled }}
+{{- /*
+A disabled component has no Service, so its paths are dropped. Kubernetes
+rejects a host with no paths and an Ingress with no rules, so those are
+dropped too. A service name that is not in this list is the operator's own.
+*/}}
+{{- $enabled := dict "frontend" .Values.the0Frontend.enabled "api" .Values.the0Api.enabled "minio" .Values.minio.enabled "docs" .Values.the0Docs.enabled }}
+{{- $hosts := list }}
+{{- range .Values.ingress.hosts }}
+{{- $paths := list }}
+{{- range .paths }}
+{{- if dig .service true $enabled }}
+{{- $paths = append $paths . }}
+{{- end }}
+{{- end }}
+{{- if $paths }}
+{{- $hosts = append $hosts (dict "host" .host "paths" $paths) }}
+{{- end }}
+{{- end }}
+{{- if $hosts }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -25,7 +44,7 @@ spec:
     {{- end }}
   {{- end }}
   rules:
-    {{- range .Values.ingress.hosts }}
+    {{- range $hosts }}
     - host: {{ .host | quote }}
       http:
         paths:
@@ -49,4 +68,5 @@ spec:
                   {{- end }}
           {{- end }}
     {{- end }}
+{{- end }}
 {{- end }}
