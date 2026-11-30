@@ -1,9 +1,11 @@
 package internal
 
 import (
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -338,6 +340,45 @@ func TestGenerateEnvFile_DoesNotDuplicateExistingDockerGID(t *testing.T) {
 	if !strings.Contains(content, customContent) {
 		t.Errorf("Expected existing content to be preserved, got: %s", content)
 	}
+}
+
+func TestGenerateEnvFile_GivesEachInstallItsOwnJWTSecret(t *testing.T) {
+	first := generatedJWTSecret(t, t.TempDir())
+	second := generatedJWTSecret(t, t.TempDir())
+
+	if first == second {
+		t.Errorf("Expected two installs to have different JWT_SECRET values, both have %q", first)
+	}
+	if key, err := hex.DecodeString(first); err != nil || len(key) != 32 {
+		t.Errorf("Expected JWT_SECRET to be 32 random bytes in hex, got %q", first)
+	}
+}
+
+func TestGenerateEnvFile_KeepsJWTSecretWhenRunAgain(t *testing.T) {
+	dir := t.TempDir()
+	first := generatedJWTSecret(t, dir)
+
+	if second := generatedJWTSecret(t, dir); second != first {
+		t.Errorf("Expected JWT_SECRET to stay %q, got %q", first, second)
+	}
+}
+
+// generatedJWTSecret runs GenerateEnvFile in dir and returns the one
+// JWT_SECRET value that the .env file holds.
+func generatedJWTSecret(t *testing.T, dir string) string {
+	t.Helper()
+	if err := local.GenerateEnvFile(dir); err != nil {
+		t.Fatalf("GenerateEnvFile failed: %v", err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, ".env"))
+	if err != nil {
+		t.Fatalf("Failed to read .env file: %v", err)
+	}
+	lines := regexp.MustCompile(`(?m)^JWT_SECRET=(.*)$`).FindAllStringSubmatch(string(data), -1)
+	if len(lines) != 1 {
+		t.Fatalf("Expected one JWT_SECRET line, got %d in:\n%s", len(lines), data)
+	}
+	return lines[0][1]
 }
 
 func TestSetAdminEmail_UpdatesExistingKey(t *testing.T) {
