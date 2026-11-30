@@ -9,7 +9,7 @@ help: ## Show this help message
 .PHONY: security-scan
 security-scan: ## Scan Kubernetes and Helm configuration for HIGH/CRITICAL findings
 	@command -v trivy >/dev/null 2>&1 || { echo "trivy is required to scan Kubernetes and Helm configuration. Install: https://aquasecurity.github.io/trivy/latest/getting-started/installation/"; exit 1; }
-	trivy config --exit-code 1 --severity HIGH,CRITICAL .
+	trivy config --exit-code 1 --severity HIGH,CRITICAL --helm-set the0Api.env.JWT_SECRET=trivy-scan .
 
 # Variables
 RELEASE_NAME ?= the0
