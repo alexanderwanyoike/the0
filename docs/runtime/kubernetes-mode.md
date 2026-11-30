@@ -136,14 +136,7 @@ For scheduled bots, queries create ephemeral K8s Jobs:
 
 ## Quick Start
 
-For local development with Minikube:
-
-```bash
-cd k8s
-make minikube-up
-```
-
-This starts Minikube with the controller and all dependencies.
+For local development, follow the [minikube guide](/deployment/kubernetes#quick-start-with-minikube). It makes the required values and Secret, then starts the controller and all dependencies.
 
 ## Environment Variables
 
