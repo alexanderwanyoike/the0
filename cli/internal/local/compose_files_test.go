@@ -107,6 +107,21 @@ func TestComposeFiles_ApiReadsJWTSecretFromEnvFile(t *testing.T) {
 	}
 }
 
+func TestComposeFiles_OnlyTheApiReceivesJWTSecret(t *testing.T) {
+	files := map[string][]byte{"docker-compose.dev.yml": embeddedComposeDevFile}
+	for name, file := range baseComposeFiles {
+		files[name] = file
+	}
+
+	for name, file := range files {
+		for service, config := range loadCompose(t, file, nil) {
+			if _, ok := config.Environment["JWT_SECRET"]; ok && service != "the0-api" {
+				t.Errorf("%s: %s receives JWT_SECRET, but only the api reads it", name, service)
+			}
+		}
+	}
+}
+
 func TestComposeFiles_QueryPortAgrees(t *testing.T) {
 	for name, file := range baseComposeFiles {
 		services := loadCompose(t, file, nil)
