@@ -67,6 +67,10 @@ Create the namespace and credentials Secret. This example uses one Secret named
 For production, create the same Secret through your normal secret workflow such
 as Sealed Secrets, External Secrets, or a protected Secret manifest.
 
+The API signs login tokens with the JWT secret. Make one with
+`openssl rand -hex 32`, and keep it for later upgrades. A new JWT secret ends
+all active logins.
+
 Use connection strings from your backing services. The expected formats are:
 
 ```text
@@ -197,6 +201,11 @@ This installs the latest chart version. The chart's `appVersion` determines the 
 ## Upgrading Existing Installations
 
 Before upgrading to v1.14.0 or later, configure `THE0_ADMIN_EMAIL` and `THE0_ADMIN_PASSWORD` for the deployment-managed root admin. Use the email of the user that should become the root admin, and provide the password from a Secret as shown above.
+
+The chart has no default JWT secret. If you do not use `global.existingSecret`,
+set `the0Api.env.JWT_SECRET` to your own secret value, or the upgrade fails. See
+[Helm Chart: Required JWT Secret](/migration-guides/helm-jwt-secret) before you
+upgrade from chart 0.20.0 or earlier.
 
 Then upgrade through Helm:
 
@@ -429,7 +438,7 @@ global:
   existingSecret: ""      # Name of an existing K8s Secret with credentials
 ```
 
-Set `global.existingSecret` to the name of a pre-existing Kubernetes Secret containing your database URLs, object storage keys, and JWT secret. When set, the chart skips creating its own Secret and uses yours instead.
+Set `global.existingSecret` to the name of a pre-existing Kubernetes Secret containing your database URLs, object storage keys, and JWT secret. When set, the chart skips creating its own Secret and uses yours instead. If you do not set it, you must set `the0Api.env.JWT_SECRET` to your own secret value. The chart does not render if that value is missing or is a placeholder.
 
 ### Infrastructure Services
 
@@ -468,7 +477,7 @@ the0Api:
   port: 3000
   env:
     DATABASE_URL: "postgresql://the0:the0_password@the0-postgres:5432/the0_oss"
-    JWT_SECRET: "your-jwt-secret-key"
+    JWT_SECRET: ""  # Required without global.existingSecret
     # ... other environment variables
   resources:
     requests:
