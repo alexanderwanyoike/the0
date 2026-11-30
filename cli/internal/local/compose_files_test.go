@@ -132,7 +132,7 @@ func containsString(values []string, want string) bool {
 
 // On Linux, a container cannot reach a port that is published only on the
 // host's 127.0.0.1.
-func TestComposeDevOverlay_ApiDoesNotReachServicesThroughTheHost(t *testing.T) {
+func TestComposeDevOverlay_GivesTheApiNoExtraHosts(t *testing.T) {
 	api := loadCompose(t, embeddedComposeDevFile, nil)["the0-api"]
 	if len(api.ExtraHosts) > 0 {
 		t.Errorf("docker-compose.dev.yml gives the api extra_hosts %v; use Compose service names", api.ExtraHosts)
