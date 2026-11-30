@@ -666,7 +666,7 @@ kubectl logs <pod-name> -n the0 --previous  # Previous container logs
 
 | Feature | Docker Compose | Kubernetes |
 |---------|----------------|------------|
-| Setup command | `the0 local start` | `minikube` + `kubectl` + `helm` |
+| Setup command | `the0 local start` | `kubectl` + `helm` |
 | Bot model | Containers on single host | Pod per bot |
 | Use for | Local development and evaluation | Servers and production |
 | Infrastructure | Included | Included (configurable) |
