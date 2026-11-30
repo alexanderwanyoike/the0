@@ -19,7 +19,9 @@ Find the values that your release uses:
 helm get values the0 --namespace the0 --all -o yaml
 ```
 
-Also examine the values files that you will use for the upgrade. A null or empty value has the same effect as `false`. Read the next section if one of these values is `false`:
+Also examine the values files that you will use for the upgrade. A null or empty value has the same effect as `false`. The command does not show a null value, so a value that is missing from its output is also disabled.
+
+Read the next section if one of these values is disabled:
 
 - `the0Frontend.enabled`
 - `the0Docs.enabled`
