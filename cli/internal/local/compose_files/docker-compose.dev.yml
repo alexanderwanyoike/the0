@@ -34,14 +34,11 @@ services:
     volumes:
       - {{REPO_PATH}}/api:/app
       - api_node_modules:/app/node_modules
-    extra_hosts:
-      - "localhost:host-gateway"
     environment:
       NODE_ENV: development
       DATABASE_URL: postgresql://the0:the0_password@postgres:5432/the0_oss?sslmode=disable
       DATABASE_TYPE: postgres
       NATS_SUBJECT_PREFIX: the0
-      MINIO_ENDPOINT: localhost
       MINIO_PORT: "9000"
       MINIO_ACCESS_KEY: the0admin
       MINIO_SECRET_KEY: the0password
