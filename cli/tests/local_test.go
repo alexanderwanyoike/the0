@@ -398,6 +398,9 @@ func TestGenerateEnvFile_ReplacesUnsafeJWTSecret(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Failed to read .env: %v", err)
 			}
+			if strings.Contains(string(data), oldDefault) {
+				t.Errorf("Expected .env not to contain the old default, got:\n%s", data)
+			}
 			for _, line := range []string{"A=1", "B=2"} {
 				if !regexp.MustCompile(`(?m)^` + line + `\r?$`).Match(data) {
 					t.Errorf("Expected .env to keep the line %q, got:\n%s", line, data)
