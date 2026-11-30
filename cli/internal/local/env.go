@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"the0/internal/logger"
@@ -46,8 +47,16 @@ DOCS_PORT=3002
 DOCKER_GID={{DOCKER_GID}}
 `
 
+// Matches a JWT_SECRET line that is empty or has the value that older CLI
+// versions wrote for every install. envValue is not used here because it reads
+// a value that starts with # as empty, and Compose does not.
+var unsafeJWTSecret = regexp.MustCompile(
+	`(?m)^[ \t]*JWT_SECRET=[ \t]*["']?(?:your-super-secret-jwt-key-change-this-in-production)?["']?([ \t]+#.*)?[ \t\r]*$`,
+)
+
 // GenerateEnvFile writes a .env file with default values to the compose directory.
-// It preserves existing values and appends newly required defaults.
+// It appends newly required defaults and preserves existing values, except an
+// unsafe JWT_SECRET, which it replaces.
 func GenerateEnvFile(composeDir string) error {
 	envPath := filepath.Join(composeDir, ".env")
 	dockerGID := detectDockerSocketGID()
@@ -57,6 +66,13 @@ func GenerateEnvFile(composeDir string) error {
 			return fmt.Errorf("failed to read existing env file: %w", err)
 		}
 		content := string(data)
+		if updated := ensureJWTSecret(content); updated != content {
+			if err := os.WriteFile(envPath, []byte(updated), 0600); err != nil {
+				return fmt.Errorf("failed to update JWT_SECRET in env file: %w", err)
+			}
+			content = updated
+			logger.Warning("Generated a new JWT_SECRET. Active logins end when the API restarts. Sign in again after that.")
+		}
 		missingAdminEmail := !hasEnvKey(content, "THE0_ADMIN_EMAIL")
 		missingAdminPassword := !hasEnvKey(content, "THE0_ADMIN_PASSWORD")
 		if missingAdminEmail {
@@ -102,6 +118,13 @@ func GenerateEnvFile(composeDir string) error {
 
 	logger.Verbose("Generated .env file at %s", envPath)
 	return nil
+}
+
+func ensureJWTSecret(content string) string {
+	if !hasEnvKey(content, "JWT_SECRET") {
+		return content + "\n# JWT\nJWT_SECRET=" + newJWTSecret() + "\n"
+	}
+	return unsafeJWTSecret.ReplaceAllString(content, "JWT_SECRET="+newJWTSecret()+"${1}")
 }
 
 func newJWTSecret() string {
