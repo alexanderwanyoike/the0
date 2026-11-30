@@ -40,6 +40,10 @@ minio:
     accessKey: "CHANGEME"
     secretKey: "CHANGEME"
 
+the0Api:
+  env:
+    JWT_SECRET: "CHANGEME"
+
 minikube:
   enabled: false
 

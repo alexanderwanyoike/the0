@@ -63,6 +63,10 @@ Create the namespace and credentials Secret. This example uses one Secret named
 For production, create the same Secret through your normal secret workflow such
 as Sealed Secrets, External Secrets, or a protected Secret manifest.
 
+The API signs login tokens with the JWT secret. Make one with
+`openssl rand -hex 32`, and keep it for later upgrades. A new JWT secret ends
+all active logins.
+
 Use connection strings from your backing services. The expected formats are:
 
 ```text
@@ -173,7 +177,7 @@ For this external-services configuration, `the0-secrets` must contain:
 | `mongo-url` | MongoDB connection string used by the runtime controller and GC |
 | `minio-access-key` | S3-compatible object storage access key |
 | `minio-secret-key` | S3-compatible object storage secret key |
-| `jwt-secret` | JWT signing secret shared by API and frontend |
+| `jwt-secret` | Secret that the API uses to sign login tokens |
 | `admin-password` | Password exposed to the API as `THE0_ADMIN_PASSWORD` |
 
 Your object storage endpoint must be S3-compatible. Create the buckets expected
@@ -193,6 +197,11 @@ This installs the latest chart version. The chart's `appVersion` determines the 
 ## Upgrading Existing Installations
 
 Before upgrading to v1.14.0 or later, configure `THE0_ADMIN_EMAIL` and `THE0_ADMIN_PASSWORD` for the deployment-managed root admin. Use the email of the user that should become the root admin, and provide the password from a Secret as shown above.
+
+The chart has no default JWT secret. If you do not use `global.existingSecret`,
+set `the0Api.env.JWT_SECRET` to your own secret value, or the upgrade fails. See
+[Helm Chart: Required JWT Secret](/migration-guides/helm-jwt-secret) before you
+upgrade from chart 0.20.0 or earlier.
 
 Then upgrade through Helm:
 
@@ -249,11 +258,14 @@ minikube delete
 ```bash
 cd k8s
 
-# Create local-only root admin values
-cat > minikube-values.local.yaml <<'YAML'
+# Create local-only values with a new JWT secret.
+# If you run this step again, the secret changes. All active logins end when
+# the API restarts with the new secret.
+cat > minikube-values.local.yaml <<YAML
 the0Api:
   env:
     THE0_ADMIN_EMAIL: "admin@example.com"
+    JWT_SECRET: "$(openssl rand -hex 32)"
   extraEnv:
     - name: THE0_ADMIN_PASSWORD
       valueFrom:
@@ -423,7 +435,7 @@ global:
   existingSecret: ""      # Name of an existing K8s Secret with credentials
 ```
 
-Set `global.existingSecret` to the name of a pre-existing Kubernetes Secret containing your database URLs, object storage keys, and JWT secret. When set, the chart skips creating its own Secret and uses yours instead.
+Set `global.existingSecret` to the name of a pre-existing Kubernetes Secret containing your database URLs, object storage keys, and JWT secret. When set, the chart skips creating its own Secret and uses yours instead. If you do not set it, you must set `the0Api.env.JWT_SECRET` to your own secret value. The chart does not render if that value is missing or is a placeholder.
 
 ### Infrastructure Services
 
@@ -462,7 +474,7 @@ the0Api:
   port: 3000
   env:
     DATABASE_URL: "postgresql://the0:the0_password@the0-postgres:5432/the0_oss"
-    JWT_SECRET: "your-jwt-secret-key"
+    JWT_SECRET: ""  # Required without global.existingSecret
     # ... other environment variables
   resources:
     requests:

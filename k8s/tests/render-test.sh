@@ -9,27 +9,35 @@ set -euo pipefail
 CHART_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 failures=0
 
+# The chart requires a JWT secret, so this always supplies one. --set also wins
+# over the value in an example file.
+render_chart() {
+  local release=$1
+  shift
+  helm template "$release" "$CHART_DIR" --set the0Api.env.JWT_SECRET=render-test-secret "$@"
+}
+
 bot_controller_service() {
-  helm template "$1" "$CHART_DIR" --show-only templates/bot-controller.yaml \
+  render_chart "$1" --show-only templates/bot-controller.yaml \
     | awk '/^kind: Service$/ { svc = 1 } svc && /^  name: / { print $2; exit }'
 }
 
 api_env() {
   local release=$1 name=$2
   shift 2
-  helm template "$release" "$CHART_DIR" --show-only templates/the0-api.yaml "$@" \
+  render_chart "$release" --show-only templates/the0-api.yaml "$@" \
     | awk -v n="$name" '$0 ~ "- name: " n "$" { getline; sub(/^ *value: /, ""); gsub(/"/, ""); print }'
 }
 
 controller_arg() {
   local release=$1 flag=$2
   shift 2
-  helm template "$release" "$CHART_DIR" --show-only templates/bot-controller.yaml "$@" \
+  render_chart "$release" --show-only templates/bot-controller.yaml "$@" \
     | awk -v f="--$flag=" 'index($0, f) { sub(/.*--[^=]*=/, ""); sub(/"$/, ""); print; exit }'
 }
 
 secret_name() {
-  helm template "$1" "$CHART_DIR" --show-only templates/secrets.yaml \
+  render_chart "$1" --show-only templates/secrets.yaml \
     | awk '/^kind: Secret$/ { s = 1 } s && /^  name: / { print $2; exit }'
 }
 
@@ -112,7 +120,7 @@ for release in the0 the0-the0 trading; do
     label="${shared_case%%|*} (release $release)"
     read -ra overrides <<< "${shared_case#*|}"
     # bash before 4.4 treats an empty "${overrides[@]}" as unbound under set -u.
-    helm template "$release" "$CHART_DIR" ${overrides[@]+"${overrides[@]}"} > "$rendering"
+    render_chart "$release" ${overrides[@]+"${overrides[@]}"} > "$rendering"
 
     api_nats=$(rendered_env "$rendering" the0-api.yaml NATS_URLS)
     check_agrees "controller NATS_URL matches api NATS_URLS: $label" \
@@ -164,7 +172,7 @@ code_bucket_cases=(
 for code_case in "${code_bucket_cases[@]}"; do
   IFS='|' read -r label expected overrides_text <<< "$code_case"
   read -ra overrides <<< "$overrides_text"
-  helm template the0-the0 "$CHART_DIR" ${overrides[@]+"${overrides[@]}"} > "$rendering"
+  render_chart the0-the0 ${overrides[@]+"${overrides[@]}"} > "$rendering"
   check "api CUSTOM_BOTS_BUCKET is the code bucket: $label" \
     "$expected" "$(rendered_env "$rendering" the0-api.yaml CUSTOM_BOTS_BUCKET | paste -sd ' ')"
   check "controller --minio-bucket is the code bucket: $label" \
@@ -172,7 +180,7 @@ for code_case in "${code_bucket_cases[@]}"; do
 done
 
 for release in the0 the0-the0 trading; do
-  helm template "$release" "$CHART_DIR" --show-only templates/bot-controller.yaml > "$rendering"
+  render_chart "$release" --show-only templates/bot-controller.yaml > "$rendering"
   container_port=$(awk '/- name: query$/ { getline; if ($1 == "containerPort:") { print $2; exit } }' "$rendering")
   service_port=$(awk '/^kind: Service$/ { svc = 1 } svc && /- port: / { port = $3 } svc && /targetPort: query$/ { print port; exit }' "$rendering")
   query_url=$(api_env "$release" RUNTIME_QUERY_URL)
@@ -181,6 +189,50 @@ for release in the0 the0-the0 trading; do
   check_agrees "api RUNTIME_QUERY_URL dials the query containerPort (release $release)" \
     "$container_port" "${query_url##*:}"
 done
+
+# These call helm directly, because render_chart always supplies a secret.
+jwt_error="the0Api.env.JWT_SECRET is missing"
+
+check_refused() {
+  local name=$1 output result
+  shift
+  if output=$(helm template the0 "$CHART_DIR" "$@" 2>&1); then
+    result="rendered"
+  elif [[ "$output" == *"$jwt_error"* ]]; then
+    result="refused"
+  else
+    result="failed with another error: $output"
+  fi
+  check "$name" "refused" "$result"
+}
+
+check_refused "the chart refuses to render without a JWT secret"
+check_refused "the chart refuses to render with an empty JWT secret" \
+  --set the0Api.env.JWT_SECRET=
+check_refused "the chart refuses to render with a blank JWT secret" \
+  --set-string "the0Api.env.JWT_SECRET=  "
+for published in your-jwt-secret-key CHANGEME; do
+  check_refused "the chart refuses a JWT secret that the chart published: $published" \
+    --set "the0Api.env.JWT_SECRET=$published"
+done
+for example in "$CHART_DIR"/examples/*.yaml; do
+  check_refused "the chart refuses an example with no JWT secret of its own: $(basename "$example")" \
+    -f "$example"
+done
+
+# The Secret must hold the supplied value, so a render alone is not enough.
+for example in "$CHART_DIR/values.yaml" "$CHART_DIR"/examples/*.yaml; do
+  check "the chart's Secret holds the supplied JWT secret: $(basename "$example")" \
+    'jwt-secret: "render-test-secret"' \
+    "$(render_chart the0 -f "$example" --show-only templates/secrets.yaml | awk '/jwt-secret:/ { print $1, $2 }')"
+done
+
+helm template the0 "$CHART_DIR" --set global.existingSecret=team-secrets > "$rendering"
+check "global.existingSecret renders without a JWT secret value and creates no Secret" \
+  "0" "$(grep -c '^kind: Secret$' "$rendering" || true)"
+check "the api reads the JWT secret from global.existingSecret" \
+  "team-secrets jwt-secret" \
+  "$(awk '/- name: JWT_SECRET$/ { env = 1 } env && $1 == "name:" { name = $2 } env && $1 == "key:" { print name, $2; exit }' "$rendering")"
 
 check "Artifact Hub annotations are valid and quoted" \
   "ok" "$(python3 "$CHART_DIR/tests/check-annotations.py" "$CHART_DIR/Chart.yaml")"

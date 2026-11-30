@@ -163,12 +163,7 @@ the0 local start
 
 This starts all services including bot-runner and bot-scheduler. Runtime images are built automatically.
 
-For Kubernetes:
-
-```bash
-cd k8s
-make minikube-up
-```
+For Kubernetes, follow the [minikube guide](../docs/deployment/kubernetes.md#quick-start-with-minikube). It makes the required values and Secret.
 
 ## Building
 
