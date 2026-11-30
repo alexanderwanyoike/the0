@@ -1,23 +1,4 @@
 {{- if .Values.ingress.enabled }}
-{{- /*
-A disabled component has no Service, so its paths are dropped. Kubernetes
-rejects a host with no paths and an Ingress with no rules, so those are
-dropped too.
-*/}}
-{{- $components := dict "frontend" .Values.the0Frontend "api" .Values.the0Api "minio" .Values.minio "docs" .Values.the0Docs }}
-{{- $hosts := list }}
-{{- range .Values.ingress.hosts }}
-{{- $paths := list }}
-{{- range .paths }}
-{{- if or (not (hasKey $components .service)) (get $components .service).enabled }}
-{{- $paths = append $paths . }}
-{{- end }}
-{{- end }}
-{{- if $paths }}
-{{- $hosts = append $hosts (dict "host" .host "paths" $paths) }}
-{{- end }}
-{{- end }}
-{{- if $hosts }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -44,7 +25,7 @@ spec:
     {{- end }}
   {{- end }}
   rules:
-    {{- range $hosts }}
+    {{- range .Values.ingress.hosts }}
     - host: {{ .host | quote }}
       http:
         paths:
@@ -55,12 +36,17 @@ spec:
               service:
                 name: {{ include "the0.fullname" $ }}-{{ .service }}
                 port:
-                  {{- if hasKey $components .service }}
-                  number: {{ (get $components .service).port }}
+                  {{- if eq .service "frontend" }}
+                  number: {{ $.Values.the0Frontend.port }}
+                  {{- else if eq .service "api" }}
+                  number: {{ $.Values.the0Api.port }}
+                  {{- else if eq .service "minio" }}
+                  number: {{ $.Values.minio.port }}
+                  {{- else if eq .service "docs" }}
+                  number: {{ $.Values.the0Docs.port }}
                   {{- else }}
                   number: 80
                   {{- end }}
           {{- end }}
     {{- end }}
-{{- end }}
 {{- end }}
