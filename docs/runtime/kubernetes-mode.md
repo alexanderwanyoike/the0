@@ -174,9 +174,9 @@ MINIO_QUERY_RESULTS_BUCKET=query-results # Bucket query pods write results to an
 ./runtime controller --namespace the0 --reconcile-interval 30s
 ```
 
-## When to Use Kubernetes Mode
+## Benefits of Kubernetes Mode
 
-Choose Kubernetes mode when you need:
+Kubernetes mode provides:
 
 - **Scale**: More than 1000 bots
 - **High Availability**: Automatic pod rescheduling on node failure
