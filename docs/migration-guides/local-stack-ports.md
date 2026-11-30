@@ -51,7 +51,7 @@ Then do these steps:
    the0 local init --email you@example.com --password 'your-password'
    ```
 
-   For a source install, also update your clone of the repository. Without `--source`, the stack changes to prebuilt images:
+   For a source install, first update your clone of the repository. Then run `init` with `--source`. Without `--source`, the stack changes to prebuilt images.
 
    ```bash
    the0 local init --source /path/to/the0 --email you@example.com --password 'your-password'
