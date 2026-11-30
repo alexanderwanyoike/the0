@@ -234,6 +234,51 @@ check "the api reads the JWT secret from global.existingSecret" \
   "team-secrets jwt-secret" \
   "$(awk '/- name: JWT_SECRET$/ { env = 1 } env && $1 == "name:" { name = $2 } env && $1 == "key:" { print name, $2; exit }' "$rendering")"
 
+# Each object as kind/name. Only the first name after a kind is the object's
+# own, because a roleRef also has one at the same indent.
+objects() {
+  awk '/^kind: / { kind = $2 } /^  name: / && kind != "" { print kind "/" $2; kind = "" }' "$1" \
+    | LC_ALL=C sort
+}
+
+component_cases=(
+  "frontend|the0Frontend.enabled"
+  "docs|the0Docs.enabled"
+)
+
+for release in the0 the0-the0 trading; do
+  controller=$(bot_controller_service "$release")
+  fullname="${controller%-bot-controller}"
+  render_chart "$release" > "$rendering"
+  default_objects=$(objects "$rendering")
+
+  for component_case in "${component_cases[@]}"; do
+    IFS='|' read -r component value <<< "$component_case"
+    own_objects=$(printf '%s\n' "Deployment/$fullname-$component" "Service/$fullname-$component")
+    # Without this, an incorrect name above would remove nothing from the
+    # expected list.
+    check "$component has its Deployment and Service by default (release $release)" \
+      "$own_objects" "$(grep -xF "$own_objects" <<< "$default_objects")"
+
+    render_chart "$release" --set "$value=false" > "$rendering"
+    check "$value=false removes only the $component Deployment and Service (release $release)" \
+      "" "$(diff <(grep -vxF "$own_objects" <<< "$default_objects") <(objects "$rendering"))"
+
+    for unset in null ""; do
+      render_chart "$release" --set "$value=$unset" > "$rendering"
+      check "$component stays on when $value is '$unset' (release $release)" \
+        "$default_objects" "$(objects "$rendering")"
+    done
+  done
+done
+
+render_ingress() {
+  render_chart trading --set ingress.enabled=true --show-only templates/ingress.yaml "$@"
+}
+check_agrees "a disabled frontend and docs do not change the Ingress" \
+  "$(render_ingress)" \
+  "$(render_ingress --set the0Frontend.enabled=false --set the0Docs.enabled=false)"
+
 check "Artifact Hub annotations are valid and quoted" \
   "ok" "$(python3 "$CHART_DIR/tests/check-annotations.py" "$CHART_DIR/Chart.yaml")"
 

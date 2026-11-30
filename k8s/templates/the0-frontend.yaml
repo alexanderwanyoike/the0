@@ -1,3 +1,5 @@
+{{- /* Only false disables this. Installs where enabled has no value must not lose it. */}}
+{{- if ne (toString .Values.the0Frontend.enabled) "false" }}
 ---
 apiVersion: v1
 kind: Service
@@ -98,3 +100,4 @@ spec:
       volumes:
         - name: tmp
           emptyDir: {}
+{{- end }}

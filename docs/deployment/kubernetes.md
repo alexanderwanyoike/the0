@@ -485,6 +485,10 @@ the0Api:
       cpu: 1000m
 ```
 
+The frontend and docs are on by default. To turn one off, set `the0Frontend.enabled` or `the0Docs.enabled` to `false`. The chart then does not create its Deployment and Service. The NodePort Services and the Ingress do not change.
+
+Chart 0.20.0 and earlier ignored these two values. If your values set one to `false` but you use that component, set it to `true` before you upgrade.
+
 ### Runtime Controller Configuration
 
 In Kubernetes mode, the runtime runs as a controller that manages bots as Pods:
