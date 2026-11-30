@@ -317,6 +317,12 @@ check_routes "a shared Ingress host routes to all its services" \
 check_routes "a shared Ingress host keeps the routes of enabled components" \
   "one.example.com /api=trading-the0-api /files=trading-the0-minio /custom=trading-the0-custom" \
   --set-json "$shared_host" --set the0Frontend.enabled=false --set the0Docs.enabled=false
+check_routes "a shared Ingress host loses only the route of a disabled api" \
+  "one.example.com /=trading-the0-frontend /docs=trading-the0-docs /files=trading-the0-minio /custom=trading-the0-custom" \
+  --set-json "$shared_host" --set the0Api.enabled=false
+check_routes "a shared Ingress host loses only the route of a disabled minio" \
+  "one.example.com /=trading-the0-frontend /api=trading-the0-api /docs=trading-the0-docs /custom=trading-the0-custom" \
+  --set-json "$shared_host" --set minio.enabled=false
 check_routes "a shared Ingress host keeps a route to a service the chart does not control" \
   "one.example.com /custom=trading-the0-custom" \
   --set-json "$shared_host" --set the0Frontend.enabled=false --set the0Docs.enabled=false \
