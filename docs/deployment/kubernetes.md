@@ -207,10 +207,6 @@ set `the0Api.env.JWT_SECRET` to your own secret value, or the upgrade fails. See
 [Helm Chart: Required JWT Secret](/migration-guides/helm-jwt-secret) before you
 upgrade from chart 0.20.0 or earlier.
 
-Your values can disable the frontend, docs, API or MinIO. If they do, see
-[Helm Chart: Disabled Components](/migration-guides/helm-disabled-components)
-before you upgrade from chart 0.20.0 or earlier.
-
 Then upgrade through Helm:
 
 ```bash
@@ -493,7 +489,9 @@ the0Api:
       cpu: 1000m
 ```
 
-To remove the API, frontend or docs from the release, set `the0Api.enabled`, `the0Frontend.enabled` or `the0Docs.enabled` to `false`. The chart then creates no Deployment or Services for that component, and the chart's Ingress has no paths to it. The frontend needs the chart's API Service, so if you disable the API, also disable the frontend.
+The frontend and docs are on by default. To turn one off, set `the0Frontend.enabled` or `the0Docs.enabled` to `false`. The chart then does not create its Deployment and Service. The NodePort Services and the Ingress do not change.
+
+Chart 0.20.0 and earlier ignored these two values. If your values set one to `false` but you use that component, set it to `true` before you upgrade.
 
 ### Runtime Controller Configuration
 
