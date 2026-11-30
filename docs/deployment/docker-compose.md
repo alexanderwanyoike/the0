@@ -147,7 +147,7 @@ environment:
 
 ```yaml
 environment:
-  JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+  JWT_SECRET: ${JWT_SECRET}
   JWT_EXPIRES_IN: 24h
   THE0_ADMIN_EMAIL: admin@example.com
   THE0_ADMIN_PASSWORD: root-admin-password
@@ -156,6 +156,17 @@ environment:
   SWAGGER_ENABLED: "true"
   CUSTOM_BOT_UPLOAD_MAX_BYTES: "2147483648"
 ```
+
+The API reads `JWT_SECRET` from `~/.the0/compose/.env`. `the0 local init` writes
+a random value for each new install and keeps that value when you run it again.
+If an existing `.env` has the old default value, or has no value,
+`the0 local init` replaces it with a random value. It does not change a value
+that you set. If your shell also sets `JWT_SECRET`, Compose uses the shell value.
+
+When the API starts with a different `JWT_SECRET`, all active logins end and
+users must sign in again. This also occurs after the first update from a version
+that did not read `JWT_SECRET` from `.env`. API keys continue to work. To get the
+update, run `the0 local init`, then `the0 local start`.
 
 `CUSTOM_BOT_UPLOAD_MAX_BYTES` limits each custom bot ZIP upload to 2 GiB by
 default. Set a positive integer number of bytes in `~/.the0/compose/.env` and
