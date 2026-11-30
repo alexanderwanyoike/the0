@@ -109,8 +109,8 @@ func assertQueryPort(t *testing.T, name string, services map[string]composeServi
 	if got := query.Environment["QUERY_SERVER_PORT"]; got != port {
 		t.Errorf("%s: query-server QUERY_SERVER_PORT = %q, want %q", name, got, port)
 	}
-	if !containsString(query.Ports, "127.0.0.1:"+port+":"+port) {
-		t.Errorf("%s: query-server ports %v do not publish %s", name, query.Ports, port)
+	if published := "127.0.0.1:" + port + ":" + port; !containsString(query.Ports, published) {
+		t.Errorf("%s: query-server ports %v do not include %s", name, query.Ports, published)
 	}
 	if health := strings.Join(query.Healthcheck.Test, " "); !strings.Contains(health, "localhost:"+port+"/") {
 		t.Errorf("%s: query-server healthcheck %q does not probe port %s", name, health, port)
