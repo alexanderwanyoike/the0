@@ -1,11 +1,11 @@
 ---
-title: "Local Stack Ports: This Computer Only"
+title: "Local Stack Ports"
 description: "The Docker Compose stack publishes its ports only on 127.0.0.1"
 tags: ["migration", "deployment", "docker", "local"]
 order: 3
 ---
 
-# Local Stack Ports: This Computer Only
+# Local Stack Ports
 
 The Docker Compose stack (`the0 local`) now publishes all its ports only on `127.0.0.1`. Before this change, it published them on all network interfaces.
 

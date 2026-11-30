@@ -98,7 +98,7 @@ Connections between the services do not use the published ports.
 
 ### Update An Existing Install
 
-An existing install keeps its old port settings until you update it. See [Local Stack Ports: This Computer Only](../migration-guides/local-stack-ports).
+An existing install keeps its old port settings until you update it. See [Local Stack Ports](../migration-guides/local-stack-ports).
 
 ### Bot Access To The Stack
 
