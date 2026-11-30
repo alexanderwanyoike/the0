@@ -168,7 +168,7 @@ users must sign in again. This also occurs after the first update from a version
 that did not read `JWT_SECRET` from `.env`. API keys continue to work.
 
 To get the update, run `the0 local init` in the same mode as before, then run
-`the0 local start`. If you build from source, use
+`the0 local start` (or `the0 local dev` for hot reload). If you build from source, use
 `the0 local init --source /path/to/the0`. Without `--source`, the stack changes
 to the prebuilt images.
 
