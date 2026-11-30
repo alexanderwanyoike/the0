@@ -73,7 +73,7 @@ func GenerateEnvFile(composeDir string) error {
 		content := string(data)
 		if updated := ensureJWTSecret(content); updated != content {
 			if err := os.WriteFile(envPath, []byte(updated), 0600); err != nil {
-				return fmt.Errorf("failed to update JWT_SECRET in env file: %w", err)
+				return fmt.Errorf("update JWT_SECRET in env file: %w", err)
 			}
 			content = updated
 			logger.Warning("Generated a new JWT_SECRET. Active logins end when the API restarts. Sign in again after that.")
