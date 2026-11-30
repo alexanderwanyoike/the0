@@ -5,6 +5,60 @@ entries:
       artifacthub.io/category: integration-delivery
       artifacthub.io/changes: |
         - kind: changed
+          description: "BREAKING - the chart does not render without your own the0Api.env.JWT_SECRET or global.existingSecret. Read https://docs.the0.app/migration-guides/helm-jwt-secret before you upgrade. A new secret ends active logins, but API keys continue to work"
+        - kind: changed
+          description: "the0Frontend.enabled and the0Docs.enabled now work. If one is false but you use that component, set it to true before you upgrade"
+        - kind: fixed
+          description: "The docs image starts with the current nginx base image and the chart's read-only root filesystem"
+        - kind: security
+          description: "The runtime uses OpenTelemetry 1.47.0 (GO-2026-6974)"
+        - kind: removed
+          description: "The unused default the0Frontend.env.JWT_SECRET"
+      artifacthub.io/images: |
+        - name: api
+          image: ghcr.io/alexanderwanyoike/the0/api
+        - name: frontend
+          image: ghcr.io/alexanderwanyoike/the0/frontend
+        - name: runtime
+          image: ghcr.io/alexanderwanyoike/the0/runtime
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Documentation
+          url: https://docs.the0.app
+        - name: Source
+          url: https://github.com/alexanderwanyoike/the0
+        - name: Discord
+          url: https://discord.gg/8xpMh3RR3
+      artifacthub.io/prerelease: "false"
+    apiVersion: v2
+    appVersion: 1.26.0
+    created: "2026-11-30T20:01:27.835658652Z"
+    description: An open-source algorithmic trading platform for creating, deploying,
+      and managing trading bots
+    digest: 88f7bd0965acdfc26fa7c09dad2874472a2a797bb6f9c8a1a874ce088ba49968
+    home: https://github.com/alexanderwanyoike/the0
+    icon: https://raw.githubusercontent.com/alexanderwanyoike/the0/main/assets/the0-icon.png
+    keywords:
+    - trading
+    - bots
+    - backtesting
+    - automation
+    - fintech
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: Alexander Wanyoike
+      url: https://github.com/alexanderwanyoike
+    name: the0
+    sources:
+    - https://github.com/alexanderwanyoike/the0
+    type: application
+    urls:
+    - https://github.com/alexanderwanyoike/the0/releases/download/the0-0.21.0/the0-0.21.0.tgz
+    version: 0.21.0
+  - annotations:
+      artifacthub.io/category: integration-delivery
+      artifacthub.io/changes: |
+        - kind: changed
           description: "Custom bot uploads stream to temporary disk instead of api memory"
         - kind: added
           description: "the0Api.env.CUSTOM_BOT_UPLOAD_MAX_BYTES caps each bot ZIP upload (default 2 GiB, larger uploads get 413)"
@@ -3069,4 +3123,4 @@ entries:
     urls:
     - https://github.com/alexanderwanyoike/the0/releases/download/the0-0.2.0/the0-0.2.0.tgz
     version: 0.2.0
-generated: "2026-11-15T12:28:08.533729685Z"
+generated: "2026-11-30T20:01:27.835805681Z"
