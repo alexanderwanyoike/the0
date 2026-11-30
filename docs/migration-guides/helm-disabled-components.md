@@ -46,7 +46,7 @@ If `ingress.enabled` is `true`, the Ingress also changes:
 - Requests to a removed path or host can match a different path or a wildcard host.
 - The `ingress.tls` entries do not change. If the upgrade removes a host that you no longer use, also remove that host from `ingress.tls`.
 
-If you disable the frontend, the web app is not available. The API, the CLI and bots continue to work. The frontend and docs do not store data, so the upgrade does not remove data.
+If you disable the frontend, the web app is not available. The API and bots continue to work. The CLI and MCP clients also continue to work if they use the API URL directly. You make API keys in the web app, so make the keys that you need before you upgrade. The frontend and docs do not store data, so the upgrade does not remove data.
 
 ## Before You Upgrade
 
