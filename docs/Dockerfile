@@ -29,9 +29,9 @@ COPY nginx.conf /etc/nginx/nginx.conf
 
 USER 0
 
-RUN mkdir -p /var/cache/nginx /var/run/nginx \
+RUN mkdir -p /var/cache/nginx \
     && touch /var/run/nginx.pid \
-    && chown -R 65532:65532 /var/cache/nginx /var/run/nginx /var/run/nginx.pid
+    && chown -R 65532:65532 /var/cache/nginx /var/run/nginx.pid
 
 USER 65532:65532
 
