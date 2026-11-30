@@ -98,9 +98,7 @@ Connections between the services do not use the published ports.
 
 ### Update An Existing Install
 
-An existing install keeps its old port settings until you update the CLI and write the Compose files again. Run `the0 local init` in the same mode as before. For a source install, add `--source /path/to/the0`. Without `--source`, `init` changes a source install to prebuilt images.
-
-Then run `the0 local start`. For hot reload, run `the0 local dev` after that. Do not run only `the0 local dev`, because it does not update the documentation service.
+An existing install keeps its old port settings until you update it. See [Local Stack Ports: This Computer Only](../migration-guides/local-stack-ports).
 
 ### Bot Access To The Stack
 
