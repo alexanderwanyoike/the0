@@ -36,3 +36,7 @@ RUN mkdir -p /var/cache/nginx /var/run/nginx \
 USER 65532:65532
 
 EXPOSE 8080
+
+# The chart mounts an empty folder on /var/run, so the PID file cannot be in a
+# subfolder, which is the default of the base image.
+CMD ["-g", "daemon off; pid /var/run/nginx.pid;"]
