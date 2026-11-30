@@ -363,6 +363,68 @@ func TestGenerateEnvFile_KeepsJWTSecretWhenRunAgain(t *testing.T) {
 	}
 }
 
+func TestGenerateEnvFile_ReplacesUnsafeJWTSecret(t *testing.T) {
+	const oldDefault = "your-super-secret-jwt-key-change-this-in-production"
+	tests := []struct {
+		name string
+		env  string
+	}{
+		{"old default", "A=1\nJWT_SECRET=" + oldDefault + "\nB=2\n"},
+		{"old default in quotes", "A=1\nJWT_SECRET=\"" + oldDefault + "\"\nB=2\n"},
+		{"old default with a comment", "A=1\nJWT_SECRET=" + oldDefault + " # note\nB=2\n"},
+		{"old default with Windows line endings", "A=1\r\nJWT_SECRET=" + oldDefault + "\r\nB=2\r\n"},
+		{"empty value", "A=1\nJWT_SECRET=\nB=2\n"},
+		{"missing key", "A=1\nB=2"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			envPath := filepath.Join(dir, ".env")
+			if err := os.WriteFile(envPath, []byte(tt.env), 0600); err != nil {
+				t.Fatalf("Failed to write .env: %v", err)
+			}
+
+			secret := generatedJWTSecret(t, dir)
+			if !regexp.MustCompile(`^[0-9a-f]{64}( # note)?$`).MatchString(secret) {
+				t.Errorf("Expected a new random JWT_SECRET, got %q", secret)
+			}
+			if again := generatedJWTSecret(t, dir); again != secret {
+				t.Errorf("Expected JWT_SECRET to stay %q, got %q", secret, again)
+			}
+
+			data, err := os.ReadFile(envPath)
+			if err != nil {
+				t.Fatalf("Failed to read .env: %v", err)
+			}
+			for _, line := range []string{"A=1", "B=2"} {
+				if !regexp.MustCompile(`(?m)^` + line + `\r?$`).Match(data) {
+					t.Errorf("Expected .env to keep the line %q, got:\n%s", line, data)
+				}
+			}
+		})
+	}
+}
+
+func TestGenerateEnvFile_KeepsCustomJWTSecret(t *testing.T) {
+	for _, want := range []string{
+		"my-own-secret",
+		"#starts-with-a-hash",
+		"your-super-secret-jwt-key-change-this-in-production-changed",
+	} {
+		t.Run(want, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(dir, ".env"), []byte("JWT_SECRET="+want+"\n"), 0600); err != nil {
+				t.Fatalf("Failed to write .env: %v", err)
+			}
+
+			if got := generatedJWTSecret(t, dir); got != want {
+				t.Errorf("Expected JWT_SECRET to stay %q, got %q", want, got)
+			}
+		})
+	}
+}
+
 // generatedJWTSecret runs GenerateEnvFile in dir and returns the one
 // JWT_SECRET value that the .env file holds.
 func generatedJWTSecret(t *testing.T, dir string) string {
