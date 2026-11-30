@@ -275,7 +275,7 @@ done
 render_ingress() {
   render_chart trading --set ingress.enabled=true --show-only templates/ingress.yaml "$@"
 }
-check "a disabled frontend and docs do not change the Ingress" \
+check_agrees "a disabled frontend and docs do not change the Ingress" \
   "$(render_ingress)" \
   "$(render_ingress --set the0Frontend.enabled=false --set the0Docs.enabled=false)"
 
