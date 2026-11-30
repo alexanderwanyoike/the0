@@ -234,37 +234,46 @@ check "the api reads the JWT secret from global.existingSecret" \
   "team-secrets jwt-secret" \
   "$(awk '/- name: JWT_SECRET$/ { env = 1 } env && $1 == "name:" { name = $2 } env && $1 == "key:" { print name, $2; exit }' "$rendering")"
 
-objects_named() {
-  awk -v name="$2" '/^kind: / { kind = $2 } /^  name: / && $2 == name { print kind }' "$1" \
-    | sort | paste -sd ' ' -
+# Each object as kind/name. Only the first name after a kind is the object's
+# own, because a roleRef also has one at the same indent.
+objects() {
+  awk '/^kind: / { kind = $2 } /^  name: / && kind != "" { print kind "/" $2; kind = "" }' "$1" \
+    | LC_ALL=C sort
 }
 
-# A component with a value that turns it off. MinIO needs an external endpoint
-# when it is off.
 component_cases=(
-  "frontend|the0Frontend.enabled"
-  "docs|the0Docs.enabled"
-  "api|the0Api.enabled"
-  "minio|minio.enabled"
+  "frontend|the0Frontend.enabled|"
+  "docs|the0Docs.enabled|"
+  "api|the0Api.enabled|"
+  "minio|minio.enabled|PersistentVolumeClaim"
 )
 
 for release in the0 the0-the0 trading; do
   controller=$(bot_controller_service "$release")
   fullname="${controller%-bot-controller}"
-  for component_case in "${component_cases[@]}"; do
-    IFS='|' read -r component value <<< "$component_case"
-    render_chart "$release" > "$rendering"
-    check "$component has its Deployment and Service by default (release $release)" \
-      "Deployment Service" "$(objects_named "$rendering" "$fullname-$component")"
-    check "$component has its NodePort Service by default (release $release)" \
-      "Service" "$(objects_named "$rendering" "$fullname-$component-external")"
+  render_chart "$release" > "$rendering"
+  default_objects=$(objects "$rendering")
 
+  for component_case in "${component_cases[@]}"; do
+    IFS='|' read -r component value extra_kind <<< "$component_case"
+    own_objects=$(
+      {
+        echo "Deployment/$fullname-$component"
+        echo "Service/$fullname-$component"
+        echo "Service/$fullname-$component-external"
+        if [[ -n "$extra_kind" ]]; then echo "$extra_kind/$fullname-$component-pvc"; fi
+      } | LC_ALL=C sort
+    )
+    # Without this, an incorrect name above would remove nothing from the
+    # expected list.
+    check "$component has all its objects by default (release $release)" \
+      "$own_objects" "$(grep -xF "$own_objects" <<< "$default_objects")"
+
+    # The chart does not render without MinIO unless it has an external endpoint.
     render_chart "$release" --set minio.external.endpoint=s3.example.com \
       --set "$value=false" > "$rendering"
-    check "$value=false removes the Deployment and Service (release $release)" \
-      "" "$(objects_named "$rendering" "$fullname-$component")"
-    check "$value=false removes the NodePort Service (release $release)" \
-      "" "$(objects_named "$rendering" "$fullname-$component-external")"
+    check "$value=false removes only the $component objects (release $release)" \
+      "" "$(diff <(grep -vxF "$own_objects" <<< "$default_objects") <(objects "$rendering"))"
   done
 done
 
