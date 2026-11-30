@@ -37,7 +37,7 @@ Read the next section if one of these values is disabled:
 | `the0Api.enabled` | The API NodePort Service. Earlier charts already omit the Deployment and Service |
 | `minio.enabled` | The MinIO NodePort Service. Earlier charts already omit the Deployment and Service |
 
-The chart creates NodePort Services only if `externalServices.enabled` is `true`.
+In this table, a NodePort Service is the separate Service with a name that ends in `-external`. The chart creates these Services only if `externalServices.enabled` is `true`.
 
 If `ingress.enabled` is `true`, the Ingress also changes:
 
