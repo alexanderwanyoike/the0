@@ -12,7 +12,7 @@ Use this checklist before exposing a the0 deployment to users or real broker cre
 ## Identity And Access
 
 - Configure `THE0_ADMIN_EMAIL` and `THE0_ADMIN_PASSWORD`; public registration is disabled.
-- Store the root admin password in protected deployment configuration, not plaintext Helm values or committed Compose files.
+- Store the root admin password in protected deployment configuration, not plaintext Helm values.
 - Create named admin and user accounts after first login; avoid routine use of the deployment-managed root admin.
 - Rotate API keys when users leave or automation ownership changes, and see [API Keys And MCP](#api-keys-and-mcp) for public instances.
 
@@ -51,7 +51,7 @@ Both need a limit. The frontend forwards browser logins to the API from inside t
 
 #### nginx
 
-For Docker Compose, or any nginx in front of the0, add a zone to the `http` block and a `location` for each login path next to your existing `location /`:
+If you use nginx in front of the0, add a zone to the `http` block and a `location` for each login path next to your existing `location /`:
 
 ```nginx
 # http block
@@ -61,13 +61,13 @@ limit_req_status 429;
 # frontend server block
 location = /api/auth/login {
     limit_req zone=the0_login burst=4 nodelay;
-    proxy_pass http://127.0.0.1:3001;  # same upstream and headers as location /
+    proxy_pass http://the0_frontend;  # same upstream and headers as location /
 }
 
 # API server block
 location = /auth/login {
     limit_req zone=the0_login burst=4 nodelay;
-    proxy_pass http://127.0.0.1:3000;  # same upstream and headers as location /
+    proxy_pass http://the0_api;  # same upstream and headers as location /
 }
 ```
 
@@ -138,8 +138,8 @@ API keys are 32 random bytes, so they can't be guessed, but a key can do everyth
 
 ## Runtime Safety
 
-- Set bot memory and CPU limits for the deployment mode you use.
-- Keep runtime workers on nodes where Docker or Kubernetes permissions are intentional and isolated.
+- Set bot memory and CPU limits.
+- Keep runtime workers on nodes where Kubernetes permissions are intentional and isolated.
 - Monitor API, runtime, database, NATS, and object storage health.
 - Confirm completed scheduled jobs and pods are cleaned up in Kubernetes deployments.
 
