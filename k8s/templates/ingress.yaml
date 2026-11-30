@@ -2,7 +2,7 @@
 {{- /*
 A disabled component has no Service, so its paths are dropped. Kubernetes
 rejects a host with no paths and an Ingress with no rules, so those are
-dropped too. Paths to service names that are not in this map stay.
+dropped too.
 */}}
 {{- $components := dict "frontend" .Values.the0Frontend "api" .Values.the0Api "minio" .Values.minio "docs" .Values.the0Docs }}
 {{- $hosts := list }}
