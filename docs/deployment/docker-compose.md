@@ -13,7 +13,7 @@ Docker Compose provides the fastest path to a running the0 platform. The `the0` 
 
 Before starting, ensure your system meets these requirements:
 
-- **Docker** 20.10 or later with the **Compose** plugin (included with Docker Desktop)
+- **Docker** 20.10 or later with the **Compose** plugin (included with Docker Desktop). With Docker Engine on Linux, use version 28.0.0 or later (see [Docker Engine Versions](#docker-engine-versions))
 - **the0 CLI** ([install guide](/the0-cli/installation))
 - At least **4GB RAM** available for containers
 - At least **20GB disk space** for images and volumes
