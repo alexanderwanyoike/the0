@@ -43,3 +43,6 @@ sdk/react/node_modules/
 sdk/react/dist/
 _debug_test_bots/
 _stress_test_bots/
+
+# Local Helm values, which can hold secrets
+k8s/*.local.yaml
