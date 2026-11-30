@@ -489,6 +489,8 @@ the0Api:
       cpu: 1000m
 ```
 
+To remove the API, frontend or docs from the release, set `the0Api.enabled`, `the0Frontend.enabled` or `the0Docs.enabled` to `false`. The chart then creates no Deployment or Services for that component, and the chart's Ingress has no paths to it.
+
 ### Runtime Controller Configuration
 
 In Kubernetes mode, the runtime runs as a controller that manages bots as Pods:
