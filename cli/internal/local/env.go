@@ -47,11 +47,16 @@ DOCS_PORT=3002
 DOCKER_GID={{DOCKER_GID}}
 `
 
+// The forms of the key that Compose accepts in a .env file.
+const jwtSecretKeyPattern = `(?m)^[ \t]*(?:export[ \t]+)?JWT_SECRET[ \t]*[=:]`
+
+var jwtSecretKey = regexp.MustCompile(jwtSecretKeyPattern)
+
 // Matches a JWT_SECRET line that is empty or has the value that older CLI
 // versions wrote for every install. envValue is not used here because it reads
 // a value that starts with # as empty, and Compose does not.
 var unsafeJWTSecret = regexp.MustCompile(
-	`(?m)^[ \t]*JWT_SECRET=[ \t]*["']?(?:your-super-secret-jwt-key-change-this-in-production)?["']?([ \t]+#.*)?[ \t\r]*$`,
+	jwtSecretKeyPattern + `[ \t]*["']?(?:your-super-secret-jwt-key-change-this-in-production)?["']?([ \t]+#.*)?[ \t\r]*$`,
 )
 
 // GenerateEnvFile writes a .env file with default values to the compose directory.
@@ -121,7 +126,7 @@ func GenerateEnvFile(composeDir string) error {
 }
 
 func ensureJWTSecret(content string) string {
-	if !hasEnvKey(content, "JWT_SECRET") {
+	if !jwtSecretKey.MatchString(content) {
 		return content + "\n# JWT\nJWT_SECRET=" + newJWTSecret() + "\n"
 	}
 	return unsafeJWTSecret.ReplaceAllString(content, "JWT_SECRET="+newJWTSecret()+"${1}")
