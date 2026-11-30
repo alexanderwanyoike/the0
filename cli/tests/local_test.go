@@ -1383,7 +1383,7 @@ func assertHardenedComposeHealthchecks(t *testing.T, composeContent string) {
 	}
 
 	expected := []string{
-		`- "3002:8080"`,
+		`- "127.0.0.1:3002:8080"`,
 		`http://127.0.0.1:8080/health`,
 	}
 

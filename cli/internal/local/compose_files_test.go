@@ -109,7 +109,7 @@ func assertQueryPort(t *testing.T, name string, services map[string]composeServi
 	if got := query.Environment["QUERY_SERVER_PORT"]; got != port {
 		t.Errorf("%s: query-server QUERY_SERVER_PORT = %q, want %q", name, got, port)
 	}
-	if !containsString(query.Ports, port+":"+port) {
+	if !containsString(query.Ports, "127.0.0.1:"+port+":"+port) {
 		t.Errorf("%s: query-server ports %v do not publish %s", name, query.Ports, port)
 	}
 	if health := strings.Join(query.Healthcheck.Test, " "); !strings.Contains(health, "localhost:"+port+"/") {
@@ -136,6 +136,26 @@ func TestComposeDevOverlay_ApiDoesNotReachServicesThroughTheHost(t *testing.T) {
 	api := loadCompose(t, embeddedComposeDevFile, nil)["the0-api"]
 	if len(api.ExtraHosts) > 0 {
 		t.Errorf("docker-compose.dev.yml gives the api extra_hosts %v; use Compose service names", api.ExtraHosts)
+	}
+}
+
+// The stack is for local use only. Docker publishes a port without a host
+// address on every network interface. This includes the overlay because
+// Compose adds its ports to the base file's ports.
+func TestComposeFiles_PublishPortsOnlyOnThisComputer(t *testing.T) {
+	files := map[string][]byte{"docker-compose.dev.yml": embeddedComposeDevFile}
+	for name, file := range baseComposeFiles {
+		files[name] = file
+	}
+
+	for name, file := range files {
+		for svc, service := range loadCompose(t, file, nil) {
+			for _, port := range service.Ports {
+				if !strings.HasPrefix(port, "127.0.0.1:") {
+					t.Errorf("%s: %s publishes %q; start it with 127.0.0.1:", name, svc, port)
+				}
+			}
+		}
 	}
 }
 
