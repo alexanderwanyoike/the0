@@ -268,6 +268,56 @@ for release in the0 the0-the0 trading; do
   done
 done
 
+# Prints each Ingress host, then its routes as path=service, so a host that has
+# no routes also shows.
+ingress_routes() {
+  awk '
+    /^kind: / { ingress = ($2 == "Ingress") }
+    ingress && /^ *- host: / { gsub(/"/, "", $3); print $3 }
+    ingress && /^ *- path: / { path = $3 }
+    ingress && $1 == "name:" && path != "" { print path "=" $2; path = "" }
+  ' "$1" | paste -sd ' ' -
+}
+
+shared_host='ingress.hosts=[{"host":"one.example.com","paths":[
+  {"path":"/","pathType":"Prefix","service":"frontend"},
+  {"path":"/api","pathType":"Prefix","service":"api"},
+  {"path":"/docs","pathType":"Prefix","service":"docs"},
+  {"path":"/files","pathType":"Prefix","service":"minio"},
+  {"path":"/custom","pathType":"Prefix","service":"custom"}]}]'
+
+check_routes() {
+  local name=$1 expected=$2
+  shift 2
+  render_chart trading --set ingress.enabled=true \
+    --set minio.external.endpoint=s3.example.com "$@" > "$rendering"
+  check "$name" "$expected" "$(ingress_routes "$rendering")"
+}
+
+check_routes "the Ingress routes to each component by default" \
+  "the0.example.com /=trading-the0-frontend api.the0.example.com /=trading-the0-api docs.the0.example.com /=trading-the0-docs"
+check_routes "the Ingress omits the host of a disabled frontend" \
+  "api.the0.example.com /=trading-the0-api docs.the0.example.com /=trading-the0-docs" \
+  --set the0Frontend.enabled=false
+check_routes "the Ingress omits the host of disabled docs" \
+  "the0.example.com /=trading-the0-frontend api.the0.example.com /=trading-the0-api" \
+  --set the0Docs.enabled=false
+check_routes "a shared Ingress host routes to all its services" \
+  "one.example.com /=trading-the0-frontend /api=trading-the0-api /docs=trading-the0-docs /files=trading-the0-minio /custom=trading-the0-custom" \
+  --set-json "$shared_host"
+check_routes "a shared Ingress host keeps the routes of enabled components" \
+  "one.example.com /api=trading-the0-api /files=trading-the0-minio /custom=trading-the0-custom" \
+  --set-json "$shared_host" --set the0Frontend.enabled=false --set the0Docs.enabled=false
+check_routes "a shared Ingress host keeps a route to a service the chart does not control" \
+  "one.example.com /custom=trading-the0-custom" \
+  --set-json "$shared_host" --set the0Frontend.enabled=false --set the0Docs.enabled=false \
+  --set the0Api.enabled=false --set minio.enabled=false
+
+render_chart trading --set ingress.enabled=true --set the0Frontend.enabled=false \
+  --set the0Docs.enabled=false --set the0Api.enabled=false > "$rendering"
+check "the chart creates no Ingress when all its routes are to disabled components" \
+  "0" "$(grep -c '^kind: Ingress$' "$rendering" || true)"
+
 check "Artifact Hub annotations are valid and quoted" \
   "ok" "$(python3 "$CHART_DIR/tests/check-annotations.py" "$CHART_DIR/Chart.yaml")"
 
