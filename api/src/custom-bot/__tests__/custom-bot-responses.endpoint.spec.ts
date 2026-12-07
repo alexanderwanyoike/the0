@@ -2,6 +2,7 @@ import { INestApplication, ValidationPipe } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { PinoLogger } from "nestjs-pino";
+import { Readable } from "stream";
 import request from "supertest";
 import { CustomBotController } from "../custom-bot.controller";
 import { CustomBotRepository } from "../custom-bot.repository";
@@ -390,6 +391,27 @@ describe("/custom-bots responses", () => {
         .set(as(UPLOADER));
 
       expectRefusal(res, 404, "Frontend bundle not found");
+    });
+
+    it("closes the response when the frontend bundle stream fails", async () => {
+      const id = await uploadedWithFrontend();
+      const source = new Readable({
+        read() {
+          this.push("export {};");
+          setImmediate(() => this.destroy(new Error("storage read failed")));
+        },
+      });
+      storage.getBotFrontendStream.mockResolvedValue(Ok(source as never));
+
+      const aborted = await request(app.getHttpServer())
+        .get(`/custom-bots/by-id/${id}/frontend`)
+        .set(as(UPLOADER))
+        .then(
+          () => false,
+          () => true,
+        );
+
+      expect(aborted).toBe(true);
     });
   });
 
