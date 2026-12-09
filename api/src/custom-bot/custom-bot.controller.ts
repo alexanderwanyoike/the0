@@ -342,6 +342,7 @@ export class CustomBotController {
     // Serve the JavaScript bundle as a stream to avoid memory issues with large bundles
     res.setHeader("Content-Type", "application/javascript");
     res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    streamResult.data.on("error", () => res.destroy());
     streamResult.data.pipe(res);
   }
 
