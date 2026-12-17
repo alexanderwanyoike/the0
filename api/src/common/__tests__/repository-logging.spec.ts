@@ -83,31 +83,33 @@ describe("repository logging", () => {
     // Outside production the logger writes through a pino-pretty worker
     // thread that Jest cannot capture, so record which logger instance logs
     // each failure instead of reading output.
-    const contexts = new Map<PinoLogger, string>();
-    jest
-      .spyOn(PinoLogger.prototype, "setContext")
-      .mockImplementation(function setContext(this: PinoLogger, name) {
-        contexts.set(this, name);
-      });
-    const loggedBy: (string | undefined)[] = [];
-    jest.spyOn(PinoLogger.prototype, "error").mockImplementation(function error(
-      this: PinoLogger,
-    ) {
-      loggedBy.push(contexts.get(this));
-    });
-    const module = await Test.createTestingModule({
-      imports: [LoggerModule],
-      providers: [ApiKeyRepository, BotRepository, CustomBotRepository],
-    }).compile();
+    let module: TestingModule | undefined;
     try {
+      const contexts = new Map<PinoLogger, string>();
+      jest
+        .spyOn(PinoLogger.prototype, "setContext")
+        .mockImplementation(function setContext(this: PinoLogger, name) {
+          contexts.set(this, name);
+        });
+      const loggedBy: (string | undefined)[] = [];
+      jest
+        .spyOn(PinoLogger.prototype, "error")
+        .mockImplementation(function error(this: PinoLogger) {
+          loggedBy.push(contexts.get(this));
+        });
+      const compiled = await Test.createTestingModule({
+        imports: [LoggerModule],
+        providers: [ApiKeyRepository, BotRepository, CustomBotRepository],
+      }).compile();
+      module = compiled;
       await Promise.all(
-        failingWrites.map(({ failWrite }) => failWrite(module)),
+        failingWrites.map(({ failWrite }) => failWrite(compiled)),
       );
       expect(loggedBy.sort()).toEqual(
         failingWrites.map(({ context }) => context).sort(),
       );
     } finally {
-      await module.close();
+      await module?.close();
       jest.restoreAllMocks();
     }
   });
