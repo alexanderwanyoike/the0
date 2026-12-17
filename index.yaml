@@ -4,6 +4,58 @@ entries:
   - annotations:
       artifacthub.io/category: integration-delivery
       artifacthub.io/changes: |
+        - kind: security
+          description: "The runtime and CLI are built with Go 1.26.12, which fixes three net/http advisories"
+        - kind: security
+          description: "The runtime and CLI use golang.org/x/net 0.64.0"
+        - kind: security
+          description: "The runtime image upgrades its Ubuntu base packages, which fixes login and passwd"
+        - kind: security
+          description: "The frontend and SDK test tooling resolves ws, cross-spawn and vite to fixed versions"
+      artifacthub.io/images: |
+        - name: api
+          image: ghcr.io/alexanderwanyoike/the0/api
+        - name: frontend
+          image: ghcr.io/alexanderwanyoike/the0/frontend
+        - name: runtime
+          image: ghcr.io/alexanderwanyoike/the0/runtime
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Documentation
+          url: https://docs.the0.app
+        - name: Source
+          url: https://github.com/alexanderwanyoike/the0
+        - name: Discord
+          url: https://discord.gg/8xpMh3RR3
+      artifacthub.io/prerelease: "false"
+    apiVersion: v2
+    appVersion: 1.26.2
+    created: "2026-12-17T22:16:18.788838795Z"
+    description: An open-source algorithmic trading platform for creating, deploying,
+      and managing trading bots
+    digest: 5653a4fc43888a752bcfd68b2112096caf2fbb907cd642fae4243b6152476743
+    home: https://github.com/alexanderwanyoike/the0
+    icon: https://raw.githubusercontent.com/alexanderwanyoike/the0/main/assets/the0-icon.png
+    keywords:
+    - trading
+    - bots
+    - backtesting
+    - automation
+    - fintech
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: Alexander Wanyoike
+      url: https://github.com/alexanderwanyoike
+    name: the0
+    sources:
+    - https://github.com/alexanderwanyoike/the0
+    type: application
+    urls:
+    - https://github.com/alexanderwanyoike/the0/releases/download/the0-0.21.2/the0-0.21.2.tgz
+    version: 0.21.2
+  - annotations:
+      artifacthub.io/category: integration-delivery
+      artifacthub.io/changes: |
         - kind: fixed
           description: "A storage error while the api streams a custom bot frontend bundle no longer crashes the api process"
         - kind: fixed
@@ -3179,4 +3231,4 @@ entries:
     urls:
     - https://github.com/alexanderwanyoike/the0/releases/download/the0-0.2.0/the0-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-17T14:42:32.22037122Z"
+generated: "2026-12-17T22:16:18.789119604Z"
