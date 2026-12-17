@@ -58,7 +58,7 @@ Red commits are deliberate, so hooks must not run the test suite on commit, and 
 - One why, one place. If the rationale already lives on a type, a command or a message doc, don't repeat it at the call site.
 - Exported Go identifiers have doc comments. TypeScript commands and shared types get a one-line JSDoc that gives the reason they exist.
 - No `TODO` or `FIXME` comments. Open an issue instead.
-- Existing exceptions: what-comments in `api/src/main.ts`, `api/src/api-key/api-key.service.ts` and `frontend/src/lib/auth-fetch.ts`.
+- Existing exceptions: what-comments in `api/src/api-key/api-key.service.ts` and `frontend/src/lib/auth-fetch.ts`.
 
 ## Copy
 
