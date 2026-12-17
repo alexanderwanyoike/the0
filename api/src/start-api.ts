@@ -8,6 +8,7 @@ import {
   SWAGGER_UI_PATH,
 } from "@/swagger/swagger.setup";
 
+/** Everything startApi needs from outside, so tests can run startup with fakes. */
 export interface StartApiDependencies {
   logger: Logger;
   env: NodeJS.ProcessEnv;
