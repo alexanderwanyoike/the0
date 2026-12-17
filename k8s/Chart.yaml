@@ -2,8 +2,8 @@ apiVersion: v2
 name: the0
 description: An open-source algorithmic trading platform for creating, deploying, and managing trading bots
 type: application
-version: 0.21.1
-appVersion: "1.26.1"
+version: 0.21.2
+appVersion: "1.26.2"
 kubeVersion: ">=1.21.0-0"
 keywords:
   - trading
@@ -30,18 +30,14 @@ annotations:
     - name: Discord
       url: https://discord.gg/8xpMh3RR3
   artifacthub.io/changes: |
-    - kind: fixed
-      description: "A storage error while the api streams a custom bot frontend bundle no longer crashes the api process"
-    - kind: fixed
-      description: "API startup, migration and seed logs are structured lines that follow LOG_LEVEL, and they are readable in development"
-    - kind: fixed
-      description: "Repository errors go through the app logger, with the repository name and the request id"
-    - kind: changed
-      description: "The secret rotation docs say that a new JWT secret ends logins, but API keys continue to work"
     - kind: security
-      description: "The api uses tar 8 and bcrypt 6, which clears the tar 7 advisories"
+      description: "The runtime and CLI are built with Go 1.26.12, which fixes three net/http advisories"
     - kind: security
-      description: "The docs use vite 6.4.6 and dompurify 3.5.0"
+      description: "The runtime and CLI use golang.org/x/net 0.64.0"
+    - kind: security
+      description: "The runtime image upgrades its Ubuntu base packages, which fixes login and passwd"
+    - kind: security
+      description: "The frontend and SDK test tooling resolves ws, cross-spawn and vite to fixed versions"
   artifacthub.io/images: |
     - name: api
       image: ghcr.io/alexanderwanyoike/the0/api
