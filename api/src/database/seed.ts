@@ -2,9 +2,9 @@ import { getDatabase, getDatabaseConfig } from "./connection";
 import { usersTable, usersTableSqlite } from "./schema/users";
 import { hashPassword } from "@/common/password";
 import { createId } from "@paralleldrive/cuid2";
-import pino from "pino";
+import { createStandaloneLogger } from "@/logger/standalone-logger";
 
-const logger = pino({ name: "seed" });
+const logger = createStandaloneLogger("seed");
 const DEFAULT_DEV_ADMIN_PASSWORD = "admin123";
 
 function getSeedAdminPassword(): string {
