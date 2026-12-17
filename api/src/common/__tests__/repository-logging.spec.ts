@@ -4,6 +4,7 @@ import { PinoLogger } from "nestjs-pino";
 import { ApiKeyRepository } from "@/api-key/api-key.repository";
 import { BotRepository } from "@/bot/bot.repository";
 import { CustomBotRepository } from "@/custom-bot/custom-bot.repository";
+import { LoggerModule } from "@/logger/logger.module";
 import { createMockLogger } from "@/test/mock-logger";
 import { useTestDatabase } from "@/test/test-database";
 
@@ -77,4 +78,36 @@ describe("repository logging", () => {
       }
     },
   );
+
+  it("gets each repository's logger from the app's LoggerModule", async () => {
+    // PinoLogger writes only after an app starts its middleware, so record
+    // which logger instance logs each failure instead of reading output.
+    const contexts = new Map<PinoLogger, string>();
+    jest
+      .spyOn(PinoLogger.prototype, "setContext")
+      .mockImplementation(function setContext(this: PinoLogger, name) {
+        contexts.set(this, name);
+      });
+    const loggedBy: (string | undefined)[] = [];
+    jest.spyOn(PinoLogger.prototype, "error").mockImplementation(function error(
+      this: PinoLogger,
+    ) {
+      loggedBy.push(contexts.get(this));
+    });
+    const module = await Test.createTestingModule({
+      imports: [LoggerModule],
+      providers: [ApiKeyRepository, BotRepository, CustomBotRepository],
+    }).compile();
+    try {
+      await Promise.all(
+        failingWrites.map(({ failWrite }) => failWrite(module)),
+      );
+      expect(loggedBy.sort()).toEqual(
+        failingWrites.map(({ context }) => context).sort(),
+      );
+    } finally {
+      await module.close();
+      jest.restoreAllMocks();
+    }
+  });
 });
