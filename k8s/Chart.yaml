@@ -38,6 +38,10 @@ annotations:
       description: "Repository errors go through the app logger, with the repository name and the request id"
     - kind: changed
       description: "The secret rotation docs say that a new JWT secret ends logins, but API keys continue to work"
+    - kind: security
+      description: "The api uses tar 8 and bcrypt 6, which clears the tar 7 advisories"
+    - kind: security
+      description: "The docs use vite 6.4.6 and dompurify 3.5.0"
   artifacthub.io/images: |
     - name: api
       image: ghcr.io/alexanderwanyoike/the0/api
