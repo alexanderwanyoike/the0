@@ -1,7 +1,11 @@
 import { spawnSync } from "child_process";
 import path from "path";
 
-function startApi(failure?: "secret" | "migration" | "listen", level = "info") {
+function startApi(
+  failure?: "secret" | "migration" | "listen",
+  level = "info",
+  nodeEnv = "production",
+) {
   const script = `
     const Module = require("module");
     const originalLoad = Module._load;
@@ -36,7 +40,7 @@ function startApi(failure?: "secret" | "migration" | "listen", level = "info") {
       timeout: 15000,
       env: {
         ...process.env,
-        NODE_ENV: "production",
+        NODE_ENV: nodeEnv,
         LOG_LEVEL: level,
         JWT_SECRET: failure === "secret" ? "" : "test-startup-secret",
         STARTUP_FAILURE: failure || "",
@@ -101,5 +105,13 @@ describe("API startup logging", () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toBe("");
     expect(result.stderr).toContain("listening");
+  });
+
+  it("prints readable bootstrap lines in development", () => {
+    const result = startApi(undefined, "info", "development");
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("Running database migrations...");
+    expect(result.stdout).not.toMatch(/^\{/m);
   });
 });
