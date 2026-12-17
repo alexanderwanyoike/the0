@@ -34,8 +34,11 @@ FROM ubuntu:24.04
 # Prevent interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install base dependencies and utilities
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Install base dependencies and utilities. The ubuntu:24.04 tag lags the
+# security archive, so upgrade first: image scans block on base packages such
+# as login and passwd (CVE-2026-150246) until the tag is rebuilt.
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
     curl \
     ca-certificates \
     gnupg \
