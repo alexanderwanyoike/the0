@@ -6,7 +6,7 @@ import {
   setupSwagger,
   SWAGGER_JSON_PATH,
   SWAGGER_UI_PATH,
-} from "./swagger/swagger.setup";
+} from "@/swagger/swagger.setup";
 
 export interface StartApiDependencies {
   logger: Logger;
