@@ -3,21 +3,16 @@ import { ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { Logger } from "nestjs-pino";
-import pino from "pino";
 import { AppModule } from "./app.module";
 import { runMigrations } from "./database/migrate";
-import { requestLogging } from "./logger/logger.module";
+import { createStandaloneLogger } from "./logger/standalone-logger";
 import {
   setupSwagger,
   SWAGGER_JSON_PATH,
   SWAGGER_UI_PATH,
 } from "./swagger/swagger.setup";
 
-const bootstrapLogger = pino({
-  name: "bootstrap",
-  level: requestLogging.level,
-  transport: requestLogging.transport,
-});
+const bootstrapLogger = createStandaloneLogger("bootstrap");
 
 async function bootstrap() {
   // Fail fast if JWT_SECRET is not configured

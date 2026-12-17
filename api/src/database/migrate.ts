@@ -2,9 +2,9 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { migrate as migrateSqlite } from "drizzle-orm/better-sqlite3/migrator";
 import { getDatabase, getDatabaseConfig } from "./connection";
 import { join } from "path";
-import pino from "pino";
+import { createStandaloneLogger } from "@/logger/standalone-logger";
 
-const logger = pino({ name: "migrations" });
+const logger = createStandaloneLogger("migrations");
 
 async function runMigrations() {
   const config = getDatabaseConfig();
