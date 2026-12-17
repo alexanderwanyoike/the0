@@ -7,21 +7,23 @@ type Failure = "secret" | "migration" | "listen";
 
 interface LogRecord {
   level: number;
-  name: string;
   msg: string;
   err?: { type: string; message: string; stack: string };
 }
 
+// Steps, log lines and exit go on one timeline. The fake exit returns, unlike
+// process.exit, so only the order shows that nothing runs after it.
 async function runStartup(failure?: Failure) {
-  const steps: string[] = [];
+  const timeline: string[] = [];
   const records: LogRecord[] = [];
   const sink = new Writable({
     write(chunk: Buffer, _encoding, done) {
-      records.push(JSON.parse(chunk.toString()) as LogRecord);
+      const record = JSON.parse(chunk.toString()) as LogRecord;
+      records.push(record);
+      timeline.push(`log ${record.msg}`);
       done();
     },
   });
-  const exit = jest.fn();
   const app = {
     get: () => ({ log() {}, get: (): undefined => undefined }),
     useLogger() {},
@@ -29,7 +31,7 @@ async function runStartup(failure?: Failure) {
     useGlobalPipes() {},
     listen() {
       if (failure === "listen") throw new Error("listen failed");
-      steps.push("listen");
+      timeline.push("listen");
     },
   };
 
@@ -37,62 +39,87 @@ async function runStartup(failure?: Failure) {
     logger: pino({ name: "bootstrap" }, sink),
     env: { JWT_SECRET: failure === "secret" ? "" : "test-startup-secret" },
     runMigrations: () => {
-      steps.push("migrate");
+      timeline.push("migrate");
       if (failure === "migration") throw new Error("migration failed");
       return Promise.resolve();
     },
-    createApp: () => Promise.resolve(app as unknown as INestApplication),
-    exit,
+    createApp: () => {
+      timeline.push("create app");
+      return Promise.resolve(app as unknown as INestApplication);
+    },
+    exit: (code) => {
+      timeline.push(`exit ${code}`);
+    },
   });
 
-  return { steps, records, exit };
+  return { timeline, records };
 }
 
 describe("API startup", () => {
-  it("runs migrations before it listens", async () => {
-    const { steps, records, exit } = await runStartup();
+  it("runs migrations before it creates the app, then listens", async () => {
+    const { timeline, records } = await runStartup();
 
-    expect(steps).toEqual(["migrate", "listen"]);
-    expect(records.map(({ level, msg }) => ({ level, msg }))).toEqual([
-      { level: 30, msg: "Running database migrations..." },
-      { level: 30, msg: "Database migrations completed" },
+    expect(timeline).toEqual([
+      "log Running database migrations...",
+      "migrate",
+      "log Database migrations completed",
+      "create app",
+      "listen",
     ]);
-    expect(exit).not.toHaveBeenCalled();
+    expect(records.every(({ level }) => level === 30)).toBe(true);
   });
 
-  it("stops before migrations when JWT_SECRET is not set", async () => {
-    const { steps, records, exit } = await runStartup("secret");
+  it("logs a fatal line and exits before migrations when JWT_SECRET is not set", async () => {
+    const { timeline, records } = await runStartup("secret");
 
-    expect(steps).toEqual([]);
-    expect(records).toHaveLength(1);
-    expect(records[0]).toMatchObject({
-      level: 60,
-      msg: expect.stringContaining("JWT_SECRET") as string,
-    });
-    expect(exit).toHaveBeenCalledWith(1);
+    expect(timeline).toEqual([
+      expect.stringMatching(/^log FATAL: JWT_SECRET/) as string,
+      "exit 1",
+    ]);
+    expect(records[0].level).toBe(60);
   });
 
-  it.each(["migration", "listen"] as const)(
-    "logs the error and exits when the %s step fails",
-    async (failure) => {
-      const { records, exit } = await runStartup(failure);
+  it.each([
+    {
+      failure: "migration" as const,
+      before: ["log Running database migrations...", "migrate"],
+    },
+    {
+      failure: "listen" as const,
+      before: [
+        "log Running database migrations...",
+        "migrate",
+        "log Database migrations completed",
+        "create app",
+      ],
+    },
+  ])(
+    "logs the error and then exits when the $failure step fails",
+    async ({ failure, before }) => {
+      const { timeline, records } = await runStartup(failure);
 
+      expect(timeline).toEqual([
+        ...before,
+        "log Failed to start the0 API",
+        "exit 1",
+      ]);
       expect(records[records.length - 1]).toMatchObject({
         level: 50,
-        msg: "Failed to start the0 API",
         err: {
           type: "Error",
           message: `${failure} failed`,
           stack: expect.any(String) as string,
         },
       });
-      expect(exit).toHaveBeenCalledWith(1);
     },
   );
 
-  it("keeps the JWT secret out of the log", async () => {
-    const { records } = await runStartup();
+  it.each([undefined, "secret", "migration", "listen"] as const)(
+    "keeps the JWT secret out of the log (%s case)",
+    async (failure) => {
+      const { records } = await runStartup(failure);
 
-    expect(JSON.stringify(records)).not.toContain("test-startup-secret");
-  });
+      expect(JSON.stringify(records)).not.toContain("test-startup-secret");
+    },
+  );
 });
