@@ -23,7 +23,6 @@ async function start({
   createApp,
   exit,
 }: StartApiDependencies): Promise<void> {
-  // Fail fast if JWT_SECRET is not configured
   if (!env.JWT_SECRET) {
     bootstrapLogger.fatal(
       "FATAL: JWT_SECRET environment variable is not set. " +
@@ -34,24 +33,20 @@ async function start({
     return;
   }
 
-  // Run database migrations before starting the application
   bootstrapLogger.info("Running database migrations...");
   await runMigrations();
   bootstrapLogger.info("Database migrations completed");
 
   const app = await createApp();
 
-  // Use Pino logger
   const logger = app.get(NestLogger);
   app.useLogger(logger);
 
-  // Enable CORS for OSS version
   app.enableCors({
     origin: env.FRONTEND_URL || "http://localhost:3001",
     credentials: true,
   });
 
-  // Global validation pipe
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
