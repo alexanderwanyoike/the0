@@ -1,6 +1,6 @@
 module the0
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/Masterminds/semver/v3 v3.2.1
@@ -10,7 +10,7 @@ require (
 	github.com/olekukonko/tablewriter v1.0.7
 	github.com/opencontainers/image-spec v1.1.1
 	github.com/spf13/cobra v1.8.0
-	golang.org/x/term v0.47.0
+	golang.org/x/term v0.48.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
@@ -48,8 +48,8 @@ require (
 	go.opentelemetry.io/otel/log v1.47.0 // indirect
 	go.opentelemetry.io/otel/metric v1.47.0 // indirect
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
-	golang.org/x/net v0.62.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/time v0.12.0 // indirect
 	gotest.tools/v3 v3.5.2 // indirect
 )

@@ -34,8 +34,10 @@ FROM ubuntu:24.04
 # Prevent interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install base dependencies and utilities
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# The ubuntu:24.04 tag lags the Ubuntu security archive, and image scans
+# block on its stale base packages, so upgrade them before installing.
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
     curl \
     ca-certificates \
     gnupg \
