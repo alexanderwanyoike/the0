@@ -6,6 +6,7 @@ import { Logger } from "nestjs-pino";
 import pino from "pino";
 import { AppModule } from "./app.module";
 import { runMigrations } from "./database/migrate";
+import { requestLogging } from "./logger/logger.module";
 import {
   setupSwagger,
   SWAGGER_JSON_PATH,
@@ -14,7 +15,8 @@ import {
 
 const bootstrapLogger = pino({
   name: "bootstrap",
-  level: process.env.LOG_LEVEL || "info",
+  level: requestLogging.level,
+  transport: requestLogging.transport,
 });
 
 async function bootstrap() {
