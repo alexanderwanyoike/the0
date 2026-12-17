@@ -16,6 +16,7 @@ import {
 const bootstrapLogger = pino({
   name: "bootstrap",
   level: requestLogging.level,
+  transport: requestLogging.transport,
 });
 
 async function bootstrap() {
