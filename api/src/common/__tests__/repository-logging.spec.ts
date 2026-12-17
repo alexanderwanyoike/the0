@@ -80,8 +80,9 @@ describe("repository logging", () => {
   );
 
   it("gets each repository's logger from the app's LoggerModule", async () => {
-    // PinoLogger writes only after an app starts its middleware, so record
-    // which logger instance logs each failure instead of reading output.
+    // Outside production the logger writes through a pino-pretty worker
+    // thread that Jest cannot capture, so record which logger instance logs
+    // each failure instead of reading output.
     const contexts = new Map<PinoLogger, string>();
     jest
       .spyOn(PinoLogger.prototype, "setContext")
