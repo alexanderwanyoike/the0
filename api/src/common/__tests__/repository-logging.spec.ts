@@ -12,28 +12,30 @@ jest.mock(
   () => jest.requireActual("@/test/test-database").connection,
 );
 
+const failingWrites = [
+  {
+    context: "ApiKeyRepository",
+    failWrite: (module: TestingModule) =>
+      module.get(ApiKeyRepository).createApiKey("missing-user", "example"),
+  },
+  {
+    context: "BotRepository",
+    failWrite: (module: TestingModule) =>
+      module
+        .get(BotRepository)
+        .createWithEvents({ userId: "missing-user" }, []),
+  },
+  {
+    context: "CustomBotRepository",
+    failWrite: (module: TestingModule) =>
+      module.get(CustomBotRepository).create({ userId: "missing-user" }),
+  },
+];
+
 describe("repository logging", () => {
   useTestDatabase();
 
-  it.each([
-    {
-      context: "ApiKeyRepository",
-      failWrite: (module: TestingModule) =>
-        module.get(ApiKeyRepository).createApiKey("missing-user", "example"),
-    },
-    {
-      context: "BotRepository",
-      failWrite: (module: TestingModule) =>
-        module
-          .get(BotRepository)
-          .createWithEvents({ userId: "missing-user" }, []),
-    },
-    {
-      context: "CustomBotRepository",
-      failWrite: (module: TestingModule) =>
-        module.get(CustomBotRepository).create({ userId: "missing-user" }),
-    },
-  ])(
+  it.each(failingWrites)(
     "sends $context failures through its injected logger",
     async ({ context, failWrite }) => {
       const loggers: ReturnType<typeof createMockLogger>[] = [];
