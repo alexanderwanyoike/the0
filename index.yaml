@@ -4,6 +4,62 @@ entries:
   - annotations:
       artifacthub.io/category: integration-delivery
       artifacthub.io/changes: |
+        - kind: fixed
+          description: "A storage error while the api streams a custom bot frontend bundle no longer crashes the api process"
+        - kind: fixed
+          description: "API startup, migration and seed logs are structured lines that follow LOG_LEVEL, and they are readable in development"
+        - kind: fixed
+          description: "Repository errors go through the app logger, with the repository name and the request id"
+        - kind: changed
+          description: "The secret rotation docs say that a new JWT secret ends logins, but API keys continue to work"
+        - kind: security
+          description: "The api uses tar 8 and bcrypt 6, which clears the tar 7 advisories"
+        - kind: security
+          description: "The docs use vite 6.4.6 and dompurify 3.5.0"
+      artifacthub.io/images: |
+        - name: api
+          image: ghcr.io/alexanderwanyoike/the0/api
+        - name: frontend
+          image: ghcr.io/alexanderwanyoike/the0/frontend
+        - name: runtime
+          image: ghcr.io/alexanderwanyoike/the0/runtime
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Documentation
+          url: https://docs.the0.app
+        - name: Source
+          url: https://github.com/alexanderwanyoike/the0
+        - name: Discord
+          url: https://discord.gg/8xpMh3RR3
+      artifacthub.io/prerelease: "false"
+    apiVersion: v2
+    appVersion: 1.26.1
+    created: "2026-12-17T14:42:32.220207772Z"
+    description: An open-source algorithmic trading platform for creating, deploying,
+      and managing trading bots
+    digest: 47285cf56c9d697d32b67b483bb192f934033c1f2e0b7a813a229f2ff6499592
+    home: https://github.com/alexanderwanyoike/the0
+    icon: https://raw.githubusercontent.com/alexanderwanyoike/the0/main/assets/the0-icon.png
+    keywords:
+    - trading
+    - bots
+    - backtesting
+    - automation
+    - fintech
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: Alexander Wanyoike
+      url: https://github.com/alexanderwanyoike
+    name: the0
+    sources:
+    - https://github.com/alexanderwanyoike/the0
+    type: application
+    urls:
+    - https://github.com/alexanderwanyoike/the0/releases/download/the0-0.21.1/the0-0.21.1.tgz
+    version: 0.21.1
+  - annotations:
+      artifacthub.io/category: integration-delivery
+      artifacthub.io/changes: |
         - kind: changed
           description: "BREAKING - the chart does not render without your own the0Api.env.JWT_SECRET or global.existingSecret. Read https://docs.the0.app/migration-guides/helm-jwt-secret before you upgrade. A new secret ends active logins, but API keys continue to work"
         - kind: changed
@@ -3123,4 +3179,4 @@ entries:
     urls:
     - https://github.com/alexanderwanyoike/the0/releases/download/the0-0.2.0/the0-0.2.0.tgz
     version: 0.2.0
-generated: "2026-11-30T20:01:27.835805681Z"
+generated: "2026-12-17T14:42:32.22037122Z"
