@@ -2,8 +2,8 @@ apiVersion: v2
 name: the0
 description: An open-source algorithmic trading platform for creating, deploying, and managing trading bots
 type: application
-version: 0.21.0
-appVersion: "1.26.0"
+version: 0.21.1
+appVersion: "1.26.1"
 kubeVersion: ">=1.21.0-0"
 keywords:
   - trading
@@ -30,16 +30,18 @@ annotations:
     - name: Discord
       url: https://discord.gg/8xpMh3RR3
   artifacthub.io/changes: |
-    - kind: changed
-      description: "BREAKING - the chart does not render without your own the0Api.env.JWT_SECRET or global.existingSecret. Read https://docs.the0.app/migration-guides/helm-jwt-secret before you upgrade. A new secret ends active logins, but API keys continue to work"
-    - kind: changed
-      description: "the0Frontend.enabled and the0Docs.enabled now work. If one is false but you use that component, set it to true before you upgrade"
     - kind: fixed
-      description: "The docs image starts with the current nginx base image and the chart's read-only root filesystem"
+      description: "A storage error while the api streams a custom bot frontend bundle no longer crashes the api process"
+    - kind: fixed
+      description: "API startup, migration and seed logs are structured lines that follow LOG_LEVEL, and they are readable in development"
+    - kind: fixed
+      description: "Repository errors go through the app logger, with the repository name and the request id"
+    - kind: changed
+      description: "The secret rotation docs say that a new JWT secret ends logins, but API keys continue to work"
     - kind: security
-      description: "The runtime uses OpenTelemetry 1.47.0 (GO-2026-6974)"
-    - kind: removed
-      description: "The unused default the0Frontend.env.JWT_SECRET"
+      description: "The api uses tar 8 and bcrypt 6, which clears the tar 7 advisories"
+    - kind: security
+      description: "The docs use vite 6.4.6 and dompurify 3.5.0"
   artifacthub.io/images: |
     - name: api
       image: ghcr.io/alexanderwanyoike/the0/api
