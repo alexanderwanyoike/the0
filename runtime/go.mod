@@ -1,6 +1,6 @@
 module runtime
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/docker/docker v28.5.2+incompatible
