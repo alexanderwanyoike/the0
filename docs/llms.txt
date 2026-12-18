@@ -24,6 +24,7 @@
   - [Compliance](/custom-bot-development/compliance): Code review requirements
 - [Recipes](/recipes/): In-depth walkthroughs of complete bots
   - [Macro Event Guard](/recipes/macro-event-guard): Build a scheduled Python bot that flags upcoming macro releases
+  - [Hyperliquid Funding Alerts](/recipes/hyperliquid-funding-alerts): Build a realtime TypeScript bot that watches Hyperliquid perpetual funding rates and prices
 
 ## Key Concepts
 
