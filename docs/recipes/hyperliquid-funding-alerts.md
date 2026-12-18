@@ -30,7 +30,7 @@ Along the way you will see how to:
 - Combine a WebSocket stream with a REST fallback
 - Stop a repeated condition from sending an alert on every tick
 - Share live state with query handlers while the bot runs
-- Stop cleanly when the platform stops the bot
+- Save state on every pass, so a stop loses nothing
 
 The bot reads only public market data through the
 [`@siebly/hyperliquid-api`](https://www.npmjs.com/package/@siebly/hyperliquid-api)
@@ -443,10 +443,13 @@ state.set("recent_alerts", recentAlerts);
 state.set("last_update", new Date().toISOString());
 ```
 
-The bot writes state on every pass, not only at the end. The query handlers in
-[Step 7](#step-7-answer-queries-from-live-state) read these values while the
-bot runs. `alert_count` and `recent_alerts` are also read back at start-up, so
-the totals continue after a restart.
+The bot writes state on every pass, not only at the end, for two reasons. The
+query handlers in [Step 7](#step-7-answer-queries-from-live-state) read these
+values while the bot runs. Also, when you stop a realtime bot on the platform,
+the runtime kills the process, so code after the loop does not run there. State
+that is saved on every pass survives the stop. `alert_count` and
+`recent_alerts` are read back at start-up, so the totals continue after a
+restart.
 
 ### Sleep, but stay ready to stop
 
@@ -466,9 +469,10 @@ while (!stopping && Date.now() < wakeAt) {
 }
 ```
 
-When the platform stops a realtime bot, it sends `SIGTERM`. The signal handler
-only sets a flag. The loop sees the flag within half a second, leaves the
-`while` loop, and runs its clean-up:
+This handles a stop when you run the bot yourself, for example with `Ctrl+C`
+in [Step 8](#step-8-test-and-run-it-locally). The signal handler only sets a
+flag. The loop sees the flag within half a second, leaves the `while` loop,
+and runs its clean-up:
 
 ```typescript
 ws.close();
@@ -476,8 +480,12 @@ logger.info({ botId: id, alertCount }, "Bot stopped");
 success("Bot stopped", { alerts: alertCount, coins: watched });
 ```
 
-If the bot slept for the full interval in one call, a stop could wait up to
+If the bot slept for the full interval in one call, `Ctrl+C` could wait up to
 five minutes with the largest `emit_interval_ms`.
+
+On the platform, this clean-up does not run, because the runtime kills the
+process. Do not put work that must happen at the end in this clean-up. Save it
+to state on every pass instead.
 
 ## Step 7: Answer Queries from Live State
 
