@@ -1,0 +1,25 @@
+# Hyperliquid Funding Alerts Bot Configuration
+# A realtime bot that watches Hyperliquid perpetual funding and prices
+
+name: hyperliquid-funding-alerts
+description: "Watches Hyperliquid perpetual markets and emits funding rate and price alerts"
+version: 1.0.0
+author: "the0"
+type: realtime
+runtime: nodejs22
+
+entrypoints:
+  bot: main.js
+  query: query.js
+
+schema:
+  bot: bot-schema.json
+
+readme: README.md
+
+hasFrontend: false
+
+metadata:
+  categories: [alerts, monitoring]
+  tags: [example, hyperliquid, crypto, realtime, real-data]
+  complexity: beginner

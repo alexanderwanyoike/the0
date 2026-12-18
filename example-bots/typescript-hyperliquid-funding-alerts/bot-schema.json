@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Hyperliquid Funding Alerts Configuration",
+  "description": "Configuration for the Hyperliquid funding alerts bot",
+  "properties": {
+    "coins": {
+      "type": "array",
+      "description": "Hyperliquid perpetual coins to watch",
+      "items": {
+        "type": "string"
+      },
+      "default": ["BTC", "ETH", "SOL"]
+    },
+    "testnet": {
+      "type": "boolean",
+      "description": "Read Hyperliquid testnet market data instead of mainnet",
+      "default": false
+    },
+    "funding_alert_hourly_pct": {
+      "type": "number",
+      "description": "Absolute hourly funding rate in percent that triggers a funding alert (0.00125 is the baseline rate)",
+      "default": 0.00125,
+      "minimum": 0
+    },
+    "price_move_alert_pct": {
+      "type": "number",
+      "description": "Absolute 24 hour mark price change in percent that triggers a price alert",
+      "default": 5,
+      "minimum": 0.1
+    },
+    "emit_interval_ms": {
+      "type": "number",
+      "description": "Milliseconds between market metric updates",
+      "default": 10000,
+      "minimum": 1000,
+      "maximum": 300000
+    },
+    "alert_cooldown_ms": {
+      "type": "number",
+      "description": "Milliseconds before the same alert for the same coin can fire again",
+      "default": 300000,
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}
