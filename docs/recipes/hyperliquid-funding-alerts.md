@@ -30,7 +30,7 @@ Along the way you will see how to:
 - Combine a WebSocket stream with a REST fallback
 - Stop a repeated condition from sending an alert on every tick
 - Share live state with query handlers while the bot runs
-- Save state on every pass, so a stop loses nothing
+- Save state on every pass, so a stop loses no state
 
 The bot reads only public market data through the
 [`@siebly/hyperliquid-api`](https://www.npmjs.com/package/@siebly/hyperliquid-api)
