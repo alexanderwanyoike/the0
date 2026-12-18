@@ -1,0 +1,11 @@
+{
+  "name": "my-hyperliquid-funding-alerts",
+  "type": "realtime/hyperliquid-funding-alerts",
+  "version": "1.0.0",
+  "coins": ["BTC", "ETH", "SOL"],
+  "testnet": false,
+  "funding_alert_hourly_pct": 0.00125,
+  "price_move_alert_pct": 5,
+  "emit_interval_ms": 10000,
+  "alert_cooldown_ms": 300000
+}

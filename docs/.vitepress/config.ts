@@ -104,6 +104,7 @@ export default withMermaid(defineConfig({
         items: [
           { text: 'Overview', link: '/recipes/' },
           { text: 'Macro Event Guard', link: '/recipes/macro-event-guard' },
+          { text: 'Hyperliquid Funding Alerts', link: '/recipes/hyperliquid-funding-alerts' },
         ]
       },
       {
