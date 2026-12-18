@@ -491,8 +491,9 @@ to state on every pass instead.
 
 A realtime bot runs its query handlers in a small HTTP server on port 9476,
 next to the main loop. The handlers read the state that the loop wrote on its
-last pass, so an answer is never older than one interval. Query handlers
-cannot write state, so a query can never change what the loop is doing. See
+last pass, so an answer is never older than one interval. For a realtime bot
+the SDK does not stop a query handler from writing state, so keep each handler
+read-only. Then a query can never change what the loop is doing. See
 [Query Handlers](/custom-bot-development/queries) for the details.
 
 `query.ts` registers four handlers. The `/funding` handler ranks the watched
