@@ -172,7 +172,7 @@ Bump **minor** for new features (new state keys, new optional config fields, new
 
 ## Dependency Vendoring
 
-The platform runs bots in isolated containers without internet access during execution. All dependencies must be vendored (bundled) with your bot at deploy time.
+The platform does not install dependencies when a bot starts. It runs only the code that you deployed, so all dependencies must be vendored (bundled) with your bot at deploy time. While a bot runs, it can reach the internet, for example to call a broker or an exchange API.
 
 ### Python
 
