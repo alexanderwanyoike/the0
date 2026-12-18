@@ -522,13 +522,14 @@ The other handlers follow the same pattern:
 
 | Query | Returns |
 |-------|---------|
-| `/markets` | The latest snapshot for each coin. Add `coin` to filter, in any case (`btc` works) |
+| `/markets` | The latest snapshot for each coin. Add `coin` to filter. The value is changed to uppercase, so `btc` finds `BTC` |
 | `/funding` | Coins ranked by absolute hourly funding |
 | `/alerts` | The total alert count and the most recent alerts, newest first. Add `limit` to change the default of 10 |
 | `/statistics` | The total alert count, the watched coins, the last update and the active configuration |
 
-Every handler that returns market data also returns `last_update`. If the bot
-has a problem and stops updating, the caller can see that the data is old.
+Every handler that returns market data also returns `last_update`. If the
+loop stops, `last_update` stops changing, and the caller can see that the
+answer is old.
 
 ## Step 8: Test and Run It Locally
 
