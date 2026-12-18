@@ -548,7 +548,7 @@ yarn build
 same way as the entrypoints:
 
 ```bash
-npx esbuild alerts.test.ts --bundle --platform=node --outfile=alerts.test.js
+yarn esbuild alerts.test.ts --bundle --platform=node --outfile=alerts.test.js
 node --test alerts.test.js
 ```
 
