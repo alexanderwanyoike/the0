@@ -23,6 +23,7 @@ directory.
 | Recipe | You will learn | Language | Bot type |
 |--------|----------------|----------|----------|
 | [Macro Event Guard](./macro-event-guard) | Calling an external API safely, normalising untrusted data, emitting metrics, sharing state with query handlers | Python | Scheduled |
+| [Hyperliquid Funding Alerts](./hyperliquid-funding-alerts) | Combining a WebSocket stream with a REST fallback, testable alert logic, alert cooldowns, live state for queries, saving state on every pass | TypeScript | Realtime |
 
 ## Suggesting a Recipe
 

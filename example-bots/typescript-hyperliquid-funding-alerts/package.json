@@ -1,0 +1,21 @@
+{
+  "name": "hyperliquid-funding-alerts-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Realtime Hyperliquid perpetual funding and price alert bot",
+  "main": "main.js",
+  "scripts": {
+    "build": "esbuild main.ts --bundle --platform=node --target=node22 --outfile=main.js && esbuild query.ts --bundle --platform=node --target=node22 --outfile=query.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@siebly/hyperliquid-api": "^1.0.5",
+    "pino": "^9.0.0",
+    "the0-node": "^0.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.0.0"
+  }
+}

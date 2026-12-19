@@ -17,6 +17,12 @@ This directory contains example bots demonstrating how to build custom trading b
 |---------|------|---------|-------------|
 | [python-macro-event-guard](./python-macro-event-guard/) | Scheduled | Python 3.11 | Flags upcoming CPI, payrolls and central-bank releases from the FXMacroData calendar |
 
+### Hyperliquid Perpetual Markets (Real Market Data)
+
+| Example | Type | Runtime | Description |
+|---------|------|---------|-------------|
+| [typescript-hyperliquid-funding-alerts](./typescript-hyperliquid-funding-alerts/) | Realtime | Node.js 22 | Watches Hyperliquid perpetual funding rates and prices over REST and WebSocket with the @siebly/hyperliquid-api SDK |
+
 ### SMA Crossover Strategy (Yahoo Finance Data)
 
 These examples implement the same Simple Moving Average (SMA) crossover trading strategy across different languages, using real market data from Yahoo Finance:
