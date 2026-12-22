@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Mention Spike Alert Configuration",
+  "description": "Configuration for the mention spike alert bot",
+  "properties": {
+    "api_key": {
+      "type": "string",
+      "description": "AssetFeed API key. It is sent in a request header and never written to logs or error messages",
+      "default": ""
+    },
+    "assets": {
+      "type": "array",
+      "description": "Assets to watch. The bot makes one request per asset on every run",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "properties": {
+          "class": {
+            "type": "string",
+            "description": "Asset class",
+            "enum": ["crypto", "stock", "etf", "forex", "commodity"]
+          },
+          "identifier": {
+            "type": "string",
+            "description": "Coin or commodity slug (bitcoin), stock or ETF ticker (AAPL), or forex pair (EUR-USD)",
+            "pattern": "^[A-Za-z0-9._-]{1,64}$"
+          }
+        },
+        "required": ["class", "identifier"],
+        "additionalProperties": false
+      },
+      "default": [
+        {"class": "crypto", "identifier": "bitcoin"},
+        {"class": "crypto", "identifier": "ethereum"},
+        {"class": "crypto", "identifier": "solana"}
+      ]
+    },
+    "days": {
+      "type": "integer",
+      "description": "Days of mention history to read. The latest day is compared with the days before it. Longer history depends on the plan of your key",
+      "enum": [3, 7, 14, 30, 90, 180, 365],
+      "default": 7
+    },
+    "spike_ratio": {
+      "type": "number",
+      "description": "How many times above its recent average the latest day must be to count as a spike",
+      "exclusiveMinimum": 1,
+      "maximum": 1000,
+      "default": 3
+    },
+    "min_mentions": {
+      "type": "integer",
+      "description": "Smallest number of mentions on the latest day that can count as a spike, so tiny counts do not trigger alerts",
+      "minimum": 0,
+      "default": 50
+    },
+    "min_baseline_days": {
+      "type": "integer",
+      "description": "Fewest earlier days with data needed to judge the latest day. Must be less than days",
+      "minimum": 2,
+      "maximum": 364,
+      "default": 4
+    }
+  },
+  "required": ["api_key"],
+  "additionalProperties": false
+}
