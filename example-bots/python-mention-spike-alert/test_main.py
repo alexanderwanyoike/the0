@@ -176,11 +176,20 @@ class FetchMentionsTest(unittest.TestCase):
             rows = main.fetch_mentions("crypto", "bitcoin", KEY, 7)
         return rows, get
 
-    def test_sends_the_key_in_a_header_and_never_in_the_url(self):
+    def test_sends_the_key_as_a_bearer_token_in_the_authorization_header(self):
+        _, get = self.fetch()
+        headers = get.call_args.kwargs["headers"]
+        self.assertEqual(headers["Authorization"], "Bearer " + KEY)
+
+    def test_does_not_send_the_old_token_header(self):
+        _, get = self.fetch()
+        names = [name.lower() for name in get.call_args.kwargs["headers"]]
+        self.assertNotIn("x-api-token", names)
+
+    def test_the_key_is_never_in_the_url_or_the_parameters(self):
         _, get = self.fetch()
         args, kwargs = get.call_args
         self.assertEqual(args[0], main.API_URL)
-        self.assertEqual(kwargs["headers"]["X-Api-Token"], KEY)
         self.assertNotIn(KEY, args[0])
         self.assertNotIn(KEY, json.dumps(kwargs["params"]))
 
