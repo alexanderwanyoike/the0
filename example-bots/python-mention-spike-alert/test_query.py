@@ -61,7 +61,11 @@ class QueryHandlersTest(unittest.TestCase):
 
     def test_status_shows_the_config_without_the_key(self):
         self.store([level("bitcoin", "spike"), level("ethereum", "normal")])
-        config = {"api_key": KEY, "days": 7, "assets": [{"class": "crypto", "identifier": "bitcoin"}]}
+        config = {
+            "api_key": KEY,
+            "days": 7,
+            "assets": [{"class": "crypto", "identifier": "bitcoin"}],
+        }
         with mock.patch.object(sdk_query, "_config", config):
             reply = bot_query.get_status({})
         self.assertNotIn("api_key", reply["config"])

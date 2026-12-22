@@ -109,34 +109,57 @@ def parse_config(config):
 
     assets = config.get("assets", [dict(a) for a in DEFAULT_ASSETS])
     if not isinstance(assets, list) or not 1 <= len(assets) <= MAX_ASSETS:
-        raise ConfigError(f"assets must be a list of 1 to {MAX_ASSETS} assets. Edit assets in the bot config.")
+        raise ConfigError(
+            f"assets must be a list of 1 to {MAX_ASSETS} assets. "
+            "Edit assets in the bot config."
+        )
     cleaned, seen = [], set()
     for asset in assets:
         if not isinstance(asset, dict):
-            raise ConfigError('Each asset must look like {"class": "crypto", "identifier": "bitcoin"}.')
+            raise ConfigError(
+                'Each asset must look like {"class": "crypto", "identifier": "bitcoin"}.'
+            )
         asset_class = asset.get("class")
         identifier = asset.get("identifier")
         if asset_class not in ALLOWED_CLASSES:
-            raise ConfigError(f"Asset class {asset_class!r} is not supported. Use one of {', '.join(ALLOWED_CLASSES)}.")
+            raise ConfigError(
+                f"Asset class {asset_class!r} is not supported. "
+                f"Use one of {', '.join(ALLOWED_CLASSES)}."
+            )
         if not isinstance(identifier, str) or not IDENTIFIER_PATTERN.match(identifier.strip()):
-            raise ConfigError(f"Asset identifier {identifier!r} is not valid. Use a slug, ticker or pair such as bitcoin, AAPL or EUR-USD.")
+            raise ConfigError(
+                f"Asset identifier {identifier!r} is not valid. "
+                "Use a slug, ticker or pair such as bitcoin, AAPL or EUR-USD."
+            )
         identifier = identifier.strip()
         if (asset_class, identifier.lower()) in seen:
-            raise ConfigError(f"{asset_class}/{identifier} is listed twice. Remove the duplicate so it is not requested twice.")
+            raise ConfigError(
+                f"{asset_class}/{identifier} is listed twice. "
+                "Remove the duplicate so it is not requested twice."
+            )
         seen.add((asset_class, identifier.lower()))
         cleaned.append({"class": asset_class, "identifier": identifier})
 
     days = config.get("days", 7)
     if not _is_int(days) or days not in ALLOWED_DAYS:
-        raise ConfigError(f"days must be one of {', '.join(str(d) for d in ALLOWED_DAYS)}. Change days in the bot config.")
+        raise ConfigError(
+            f"days must be one of {', '.join(str(d) for d in ALLOWED_DAYS)}. "
+            "Change days in the bot config."
+        )
 
     spike_ratio = config.get("spike_ratio", 3)
     if not _is_number(spike_ratio) or spike_ratio <= 1:
-        raise ConfigError("spike_ratio must be a number above 1. Change spike_ratio in the bot config.")
+        raise ConfigError(
+            "spike_ratio must be a number above 1. "
+            "Change spike_ratio in the bot config."
+        )
 
     min_mentions = config.get("min_mentions", 50)
     if not _is_int(min_mentions) or min_mentions < 0:
-        raise ConfigError("min_mentions must be a whole number, 0 or more. Change min_mentions in the bot config.")
+        raise ConfigError(
+            "min_mentions must be a whole number, 0 or more. "
+            "Change min_mentions in the bot config."
+        )
 
     min_baseline_days = config.get("min_baseline_days", 4)
     if not _is_int(min_baseline_days) or not 2 <= min_baseline_days <= days - 1:
@@ -186,7 +209,12 @@ def fetch_mentions(asset_class, identifier, api_key, days, timeout=15):
         response = requests.get(
             API_URL,
             headers={"Accept": "application/json", "Authorization": f"Bearer {api_key}"},
-            params={"class": asset_class, "identifier": identifier, "kind": "mentions", "days": days},
+            params={
+                "class": asset_class,
+                "identifier": identifier,
+                "kind": "mentions",
+                "days": days,
+            },
             timeout=timeout,
             allow_redirects=False,
         )
@@ -280,7 +308,10 @@ def stop_message(reason):
         return (f"AssetFeed credits for this period are used up. They reset {when}. "
                 "The bot is working and resumes after the reset.")
     if isinstance(reason, HistoryNotAllowed):
-        return "This API key can read fewer days of history than requested. Lower days in the bot config."
+        return (
+            "This API key can read fewer days of history than requested. "
+            "Lower days in the bot config."
+        )
     if isinstance(reason, KeyRejected):
         return "AssetFeed rejected the API key. Check api_key in the bot config."
     return "AssetFeed rate limit reached. Run the bot again later or lower the number of assets."
@@ -343,7 +374,10 @@ def main(bot_id: str = None, config: dict = None):
 
     if stopped_by is not None:
         if isinstance(stopped_by, CreditsExhausted):
-            metric("credits_exhausted", {"resets_at": stopped_by.resets_at, "requests": requests_made})
+            metric("credits_exhausted", {
+                "resets_at": stopped_by.resets_at,
+                "requests": requests_made,
+            })
         error(stop_message(stopped_by))
         return
 
@@ -372,6 +406,9 @@ if __name__ == "__main__":
     os.environ["BOT_ID"] = "local-test-bot"
     os.environ["BOT_CONFIG"] = json.dumps(local_config)
     os.environ.setdefault("CODE_MOUNT_DIR", "tmp")
-    os.environ.setdefault("STATE_DIR", os.path.join(tempfile.gettempdir(), "mention-spike-alert-state"))
+    os.environ.setdefault(
+        "STATE_DIR",
+        os.path.join(tempfile.gettempdir(), "mention-spike-alert-state"),
+    )
 
     main()

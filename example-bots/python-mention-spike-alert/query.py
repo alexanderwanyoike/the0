@@ -29,7 +29,10 @@ def get_spikes(req):
     spikes = [r for r in state.get("last_results", []) if r.get("status") == "spike"]
     identifier = req.get("identifier")
     if identifier:
-        spikes = [s for s in spikes if str(s.get("identifier", "")).lower() == str(identifier).lower()]
+        spikes = [
+            s for s in spikes
+            if str(s.get("identifier", "")).lower() == str(identifier).lower()
+        ]
     return {
         "spikes": spikes,
         "last_run": state.get("last_run"),

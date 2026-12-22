@@ -227,7 +227,8 @@ class FetchMentionsTest(unittest.TestCase):
         self.assertIsNone(exc.resets_at)
 
     def test_any_other_429_is_a_rate_limit(self):
-        self.assert_raises_without_key(main.RateLimited, response(429, error_payload("rate_limited")))
+        self.assert_raises_without_key(
+            main.RateLimited, response(429, error_payload("rate_limited")))
         self.assert_raises_without_key(main.RateLimited, response(429, NOT_JSON))
 
     def test_tier_restricted_means_the_key_cannot_read_that_many_days(self):
@@ -235,7 +236,8 @@ class FetchMentionsTest(unittest.TestCase):
             main.HistoryNotAllowed, response(403, error_payload("tier_restricted")))
 
     def test_401_and_other_403_mean_the_key_was_rejected(self):
-        self.assert_raises_without_key(main.KeyRejected, response(401, error_payload("unauthorized")))
+        self.assert_raises_without_key(
+            main.KeyRejected, response(401, error_payload("unauthorized")))
         self.assert_raises_without_key(main.KeyRejected, response(403, error_payload("forbidden")))
         self.assert_raises_without_key(main.KeyRejected, response(403, NOT_JSON))
 
@@ -465,7 +467,10 @@ class RunTest(unittest.TestCase):
         self.run_bot()
         self.assertEqual(self.fetch.call_count, 3)
         asked = [(c.args[0], c.args[1]) for c in self.fetch.call_args_list]
-        self.assertEqual(asked, [("crypto", "bitcoin"), ("crypto", "ethereum"), ("crypto", "solana")])
+        self.assertEqual(
+            asked,
+            [("crypto", "bitcoin"), ("crypto", "ethereum"), ("crypto", "solana")],
+        )
         for call in self.fetch.call_args_list:
             self.assertEqual(call.args[2], KEY)
             self.assertEqual(call.args[3], 7)
