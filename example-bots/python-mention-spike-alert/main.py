@@ -181,11 +181,11 @@ def fetch_mentions(asset_class, identifier, api_key, days, timeout=15):
     """Fetch the daily mention series of one asset."""
     label = f"{asset_class}/{identifier}"
     try:
-        # requests only drops Authorization on a cross-host redirect, so a
-        # custom key header would follow one. Redirects are refused instead.
+        # Redirects are refused, so the key is only ever sent to API_URL and
+        # never to another host, whatever a redirect would point at.
         response = requests.get(
             API_URL,
-            headers={"Accept": "application/json", "X-Api-Token": api_key},
+            headers={"Accept": "application/json", "Authorization": f"Bearer {api_key}"},
             params={"class": asset_class, "identifier": identifier, "kind": "mentions", "days": days},
             timeout=timeout,
             allow_redirects=False,

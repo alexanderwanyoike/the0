@@ -5,9 +5,9 @@
 The bot cannot run without one. You can get a free key after signing up on the
 [AssetFeed Market Data API page](https://assetfeed.com/market-data/api).
 
-Paste the key into the `api_key` field of the bot config. The bot sends it in
-the `X-Api-Token` header and never writes it to logs, metrics, state or error
-messages. Keep it out of version control.
+Paste the key into the `api_key` field of the bot config. The bot sends it as
+a bearer token in the `Authorization` header and never writes it to logs,
+metrics, state or error messages. Keep it out of version control.
 
 ## What It Does
 
