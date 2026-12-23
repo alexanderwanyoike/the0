@@ -22,7 +22,7 @@ KEY = "af_test_SECRET_KEY_123"
 
 def level(identifier, status, asset_class="crypto", value=100):
     return {"class": asset_class, "identifier": identifier, "status": status,
-            "date": "2026-12-21", "age_days": 1, "value": value,
+            "date": "2026-12-20", "age_days": 2, "value": value,
             "baseline_mean": 100, "baseline_days": 6, "ratio": 1.0}
 
 

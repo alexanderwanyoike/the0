@@ -37,6 +37,10 @@ API_URL = "https://api.assetfeed.com/api/v2/get_chart_data"
 ALLOWED_CLASSES = ("crypto", "stock", "etf", "forex", "commodity")
 ALLOWED_DAYS = (3, 7, 14, 30, 90, 180, 365)
 MAX_ASSETS = 10
+# Markets of these classes close on weekends (stock mentions drop sharply then),
+# so a weekday and a weekend day are not compared. Crypto trades every day.
+WEEKEND_CLASSES = ("stock", "etf", "forex", "commodity")
+MIN_SAME_TYPE_DAYS = 2
 DEFAULT_ASSETS = (
     {"class": "crypto", "identifier": "bitcoin"},
     {"class": "crypto", "identifier": "ethereum"},
@@ -63,11 +67,11 @@ class CreditsExhausted(AssetFeedError):
 
 
 class RateLimited(AssetFeedError):
-    """The key is sending requests faster than its plan allows."""
+    """The key is sending requests too fast."""
 
 
 class HistoryNotAllowed(AssetFeedError):
-    """The key's plan cannot read as many days of history as requested."""
+    """The key cannot read as many days of history as requested."""
 
 
 class KeyRejected(AssetFeedError):
@@ -255,13 +259,18 @@ def _parse_day(value):
         return None
 
 
-def detect_spike(series, spike_ratio, min_mentions, min_baseline_days, today):
+def detect_spike(series, spike_ratio, min_mentions, min_baseline_days, today,
+                 weekends_differ=False):
     """
     Compare the latest complete day with the average of the days before it.
 
     Today's point is skipped because the day is not over, and missing or
     malformed points are skipped. The latest remaining point is the one that
     is judged, so a delayed series is judged on its own last day.
+
+    With weekends_differ, a weekday is compared only with earlier weekdays and a
+    weekend day only with earlier weekend days. With too few of them there is no
+    comparison at all.
     """
     valid = {}
     for row in series:
@@ -279,18 +288,23 @@ def detect_spike(series, spike_ratio, min_mentions, min_baseline_days, today):
 
     days = sorted(valid)
     latest, value = days[-1], valid[days[-1]]
-    baseline = [valid[d] for d in days[:-1]]
+    earlier = days[:-1]
+    enough = len(earlier) >= min_baseline_days
+    if weekends_differ:
+        earlier = [d for d in earlier if (d.weekday() >= 5) == (latest.weekday() >= 5)]
+        enough = enough and len(earlier) >= MIN_SAME_TYPE_DAYS
+    baseline = [valid[d] for d in earlier]
     mean = sum(baseline) / len(baseline) if baseline else None
     result = {
         "status": "normal",
         "date": latest.isoformat(),
         "age_days": (today - latest).days,
         "value": value,
-        "baseline_mean": round(mean, 2) if mean is not None else None,
+        "baseline_mean": round(mean, 2) if enough else None,
         "baseline_days": len(baseline),
-        "ratio": round(value / mean, 2) if mean else None,
+        "ratio": round(value / mean, 2) if enough and mean else None,
     }
-    if len(baseline) < min_baseline_days:
+    if not enough:
         result["status"] = "insufficient_data"
     elif value > 0 and value >= min_mentions and (mean == 0 or value >= spike_ratio * mean):
         result["status"] = "spike"
@@ -351,7 +365,8 @@ def main(bot_id: str = None, config: dict = None):
 
         level = {"class": asset["class"], "identifier": asset["identifier"]}
         level.update(detect_spike(series, settings["spike_ratio"], settings["min_mentions"],
-                                  settings["min_baseline_days"], today))
+                                  settings["min_baseline_days"], today,
+                                  weekends_differ=asset["class"] in WEEKEND_CLASSES))
         results.append(level)
         metric("mention_level", level)
         if level["status"] == "spike" and alerted.get(label) != level["date"]:

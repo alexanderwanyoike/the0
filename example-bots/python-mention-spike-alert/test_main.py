@@ -29,7 +29,7 @@ def points(*pairs):
     return [{"date": d, "value": v} for d, v in pairs]
 
 
-def flat_series(last_value, baseline=100, last_date="2026-12-21", days=7):
+def flat_series(last_value, baseline=100, last_date="2026-12-20", days=7):
     """A series of `days` points ending on last_date, flat except the last."""
     end = date.fromisoformat(last_date)
     rows = []
@@ -78,7 +78,8 @@ class DetectSpikeTest(unittest.TestCase):
     def test_flags_the_last_day_when_it_is_well_above_the_average(self):
         result = self.detect(flat_series(400))
         self.assertEqual(result["status"], "spike")
-        self.assertEqual(result["date"], "2026-12-21")
+        self.assertEqual(result["date"], "2026-12-20")
+        self.assertEqual(result["age_days"], 2)
         self.assertEqual(result["value"], 400)
         self.assertEqual(result["baseline_mean"], 100)
         self.assertEqual(result["baseline_days"], 6)
@@ -93,24 +94,24 @@ class DetectSpikeTest(unittest.TestCase):
         self.assertEqual(self.detect(flat_series(300))["status"], "spike")
 
     def test_uses_the_last_point_of_the_series_and_reports_its_age(self):
-        series = flat_series(400, last_date="2026-12-20")
+        series = flat_series(400, last_date="2026-12-18")
         result = self.detect(series)
-        self.assertEqual(result["date"], "2026-12-20")
-        self.assertEqual(result["age_days"], 2)
+        self.assertEqual(result["date"], "2026-12-18")
+        self.assertEqual(result["age_days"], 4)
         self.assertEqual(result["status"], "spike")
 
     def test_ignores_a_point_dated_today_because_the_day_is_not_over(self):
         series = flat_series(100) + [{"date": "2026-12-22", "value": 5000}]
         result = self.detect(series)
-        self.assertEqual(result["date"], "2026-12-21")
+        self.assertEqual(result["date"], "2026-12-20")
         self.assertEqual(result["status"], "normal")
 
     def test_skips_a_missing_last_value_and_uses_the_previous_point(self):
-        series = flat_series(400, last_date="2026-12-20")
-        series.append({"date": "2026-12-21", "value": None})
+        series = flat_series(400, last_date="2026-12-19", days=6)
+        series.append({"date": "2026-12-20", "value": None})
         result = self.detect(series)
-        self.assertEqual(result["date"], "2026-12-20")
-        self.assertEqual(result["age_days"], 2)
+        self.assertEqual(result["date"], "2026-12-19")
+        self.assertEqual(result["age_days"], 3)
 
     def test_missing_values_in_the_baseline_are_not_counted(self):
         series = flat_series(400)
@@ -131,7 +132,7 @@ class DetectSpikeTest(unittest.TestCase):
         self.assertEqual(result["baseline_days"], 3)
 
     def test_an_empty_or_all_missing_series_has_not_enough_data(self):
-        for series in ([], [{"date": "2026-12-21", "value": None}]):
+        for series in ([], [{"date": "2026-12-20", "value": None}]):
             result = self.detect(series)
             self.assertEqual(result["status"], "insufficient_data")
             self.assertIsNone(result["date"])
@@ -158,13 +159,69 @@ class DetectSpikeTest(unittest.TestCase):
         series = flat_series(400) + [
             "nope",
             {"date": "not-a-date", "value": 9999},
-            {"date": "2026-12-21", "value": True},
-            {"date": "2026-12-21", "value": "9999"},
+            {"date": "2026-12-20", "value": True},
+            {"date": "2026-12-20", "value": "9999"},
             {"value": 5},
         ]
         result = self.detect(series)
         self.assertEqual(result["value"], 400)
         self.assertEqual(result["status"], "spike")
+
+
+class WeekendTest(unittest.TestCase):
+    """2026-12-19 and 20 are a Saturday and a Sunday. All numbers are invented."""
+
+    def detect(self, last, days=7, ratio=3, min_baseline_days=4, weekends_differ=True):
+        end = date.fromisoformat(last)
+        dates = [date.fromordinal(end.toordinal() - i) for i in range(days - 1, -1, -1)]
+        series = [{"date": d.isoformat(), "value": 100 if d.weekday() >= 5 else 1000}
+                  for d in dates]
+        return main.detect_spike(series, ratio, 50, min_baseline_days, TODAY,
+                                 weekends_differ=weekends_differ)
+
+    def test_a_weekday_after_a_quiet_weekend_is_not_a_spike(self):
+        result = self.detect("2026-12-21", days=3, min_baseline_days=2)
+        self.assertEqual(result["status"], "insufficient_data")
+        self.assertIsNone(result["ratio"])
+
+    def test_weekdays_are_compared_with_weekdays_only(self):
+        for day in ("2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"):
+            result = self.detect(day, ratio=1.2)
+            self.assertEqual((result["status"], result["ratio"]), ("normal", 1.0), day)
+            self.assertEqual(result["baseline_days"], 4)
+
+    def test_a_weekend_day_is_not_read_as_far_below_usual(self):
+        for day in ("2026-12-19", "2026-12-20"):
+            result = self.detect(day)
+            self.assertEqual(result["status"], "insufficient_data", day)
+            self.assertIsNone(result["baseline_mean"])
+            self.assertIsNone(result["ratio"])
+
+    def test_a_longer_window_compares_weekends_with_weekends(self):
+        result = self.detect("2026-12-20", days=14)
+        self.assertEqual((result["status"], result["ratio"]), ("normal", 1.0))
+        self.assertEqual(result["baseline_days"], 3)
+
+    def test_crypto_is_compared_with_every_earlier_day(self):
+        result = self.detect("2026-12-20", weekends_differ=False)
+        self.assertEqual(result["baseline_days"], 6)
+
+    def test_the_run_applies_it_by_asset_class(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        series = flat_series(100)
+        assets = [{"class": c, "identifier": "x"} for c in main.ALLOWED_CLASSES]
+        with mock.patch.dict(os.environ, {"STATE_DIR": directory.name}), \
+                mock.patch.object(main, "fetch_mentions", return_value=series), \
+                mock.patch.object(main, "utc_today", return_value=TODAY), \
+                mock.patch.object(main, "metric") as metric, \
+                mock.patch.object(main, "success"):
+            main.main("bot-1", {"api_key": KEY, "assets": assets})
+        counts = {c.args[1]["class"]: c.args[1]["baseline_days"]
+                  for c in metric.call_args_list if c.args[0] == "mention_level"}
+        # The last point, 2026-12-20, is a Sunday with one weekend day before it.
+        self.assertEqual(counts, {"crypto": 6, "stock": 1, "etf": 1,
+                                  "forex": 1, "commodity": 1})
 
 
 class FetchMentionsTest(unittest.TestCase):
@@ -483,7 +540,7 @@ class RunTest(unittest.TestCase):
         self.assertEqual(len(spikes), 1)
         self.assertEqual(spikes[0]["identifier"], "bitcoin")
         self.assertEqual(spikes[0]["class"], "crypto")
-        self.assertEqual(spikes[0]["date"], "2026-12-21")
+        self.assertEqual(spikes[0]["date"], "2026-12-20")
         self.assertEqual(spikes[0]["value"], 400)
         self.assertEqual(spikes[0]["ratio"], 4.0)
         self.assertEqual(len(self.metrics("mention_level")), 3)
@@ -499,12 +556,12 @@ class RunTest(unittest.TestCase):
 
     def test_a_spike_on_a_newer_day_is_announced_again(self):
         asset = [{"class": "crypto", "identifier": "bitcoin"}]
-        self.fetch.side_effect = [flat_series(400, last_date="2026-12-20"),
-                                  flat_series(400, last_date="2026-12-21")]
+        self.fetch.side_effect = [flat_series(400, last_date="2026-12-19"),
+                                  flat_series(400, last_date="2026-12-20")]
         self.run_bot(assets=asset)
         self.run_bot(assets=asset)
         self.assertEqual([s["date"] for s in self.metrics("mention_spike")],
-                         ["2026-12-20", "2026-12-21"])
+                         ["2026-12-19", "2026-12-20"])
 
     def test_stores_results_for_the_query_handlers(self):
         self.fetch.return_value = flat_series(100)
@@ -610,6 +667,36 @@ class RunTest(unittest.TestCase):
         self.assertIn("1 spike", message)
         self.assertEqual(data["requests"], 3)
         self.assertEqual(data["spikes"], 1)
+
+
+class SevenDayResponseTest(unittest.TestCase):
+    """A whole run on what a free key gets: 7 points, two days behind."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        env = mock.patch.dict(os.environ, {"STATE_DIR": directory.name})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_the_default_run_works_on_seven_days_ending_before_yesterday(self):
+        series = flat_series(400)
+        self.assertEqual(len(series), 7)
+        self.assertEqual(series[-1]["date"], "2026-12-20")
+        reply = response(payload=chart_payload(series))
+        with mock.patch.object(main.requests, "get", return_value=reply) as get, \
+                mock.patch.object(main, "utc_today", return_value=TODAY), \
+                mock.patch.object(main, "metric") as metric, \
+                mock.patch.object(main, "success"), \
+                mock.patch.object(main, "error") as error:
+            main.main("bot-1", {"api_key": KEY})
+        error.assert_not_called()
+        self.assertEqual([c.kwargs["params"]["days"] for c in get.call_args_list], [7, 7, 7])
+        spikes = [c.args[1] for c in metric.call_args_list if c.args[0] == "mention_spike"]
+        self.assertEqual(len(spikes), 3)
+        self.assertEqual(spikes[0]["date"], "2026-12-20")
+        self.assertEqual(spikes[0]["age_days"], 2)
+        self.assertEqual(spikes[0]["baseline_days"], 6)
 
 
 if __name__ == "__main__":

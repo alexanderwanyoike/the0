@@ -32,15 +32,24 @@ before it, and calls it a spike when all of these hold:
 - the latest day is at least `spike_ratio` times the average of the earlier days
 - at least `min_baseline_days` earlier days have data
 
+Stock and ETF, forex and commodity markets close on weekends, and stock mentions
+drop sharply then. For these four classes a weekday is compared only with earlier weekdays, and a Saturday or
+Sunday only with earlier weekend days. With fewer than two such days there is no
+comparison: the status is `insufficient_data` and the average and ratio are
+`null`. With the default 7 days this means their weekend days are not compared.
+Crypto is compared with all earlier days.
+
 Today's point is skipped because the day is not over, and days with missing
 values are skipped too. A zero average with enough mentions on the latest day
 counts as a spike, and its ratio is reported as `null`.
 
-The data is daily, one value per UTC day, and it is not live. Depending on the
-plan of your key it can arrive with a delay, so the last point of the series
-may be older than yesterday. The bot judges the last point it gets and reports
-its date and age in days in every metric. A spike on the same day is announced
-once, not on every run.
+The data is daily, one value per UTC day, and it arrives late: the last point
+can be the day before yesterday. The bot does not wait for today or yesterday.
+It judges the last point it gets and reports its date and age in days in every
+metric. A spike on the same day is announced once, not on every run.
+
+A free key gives 7 days of history, which is the default: the last point is
+compared with the earlier days of that window.
 
 ## Metrics Emitted
 
@@ -57,7 +66,7 @@ once, not on every run.
 |-----------|------|---------|-------------|
 | `api_key` | string | "" | Your AssetFeed API key, required |
 | `assets` | array | bitcoin, ethereum, solana | Assets to watch as `{"class": "crypto", "identifier": "bitcoin"}`, 1 to 10 of them |
-| `days` | integer | 7 | Days of history to read (3, 7, 14, 30, 90, 180 or 365) |
+| `days` | integer | 7 | Days of history to read (3, 7, 14, 30, 90, 180 or 365). Keep 7 with a free key |
 | `spike_ratio` | number | 3 | Times above the recent average that counts as a spike |
 | `min_mentions` | integer | 50 | Smallest latest-day count that can be a spike |
 | `min_baseline_days` | integer | 4 | Fewest earlier days with data needed to judge the latest day |
@@ -69,10 +78,9 @@ identifier is a coin or commodity slug such as `bitcoin`, a ticker such as
 The default schedule in `config.json` is `0 9 * * *`, once a day. The series is
 daily, so running more often only repeats the same data.
 
-## Requests and Credits
+## Requests per Run
 
-Every request to the API uses credits from your key, so the schedule and the
-number of assets decide how far your credits go.
+The schedule and the number of assets decide how many requests the bot makes.
 
 ```
 requests per run    = number of assets
@@ -84,7 +92,7 @@ daily schedule means about thirty runs a month. See the
 [pricing page](https://assetfeed.com/pricing) for what a request costs on your
 plan and how many credits it includes, and the
 [API page](https://assetfeed.com/market-data/api) for the request details.
-To stretch a free key further, watch fewer assets or run less often.
+To make fewer requests, watch fewer assets or run less often.
 
 ## When Credits Run Out
 
@@ -148,8 +156,8 @@ the0 custom-bot deploy
 ## Example Output
 
 ```json
-{"_metric": "mention_level", "class": "crypto", "identifier": "bitcoin", "status": "spike", "date": "2026-12-21", "age_days": 1, "value": 1840, "baseline_mean": 520.33, "baseline_days": 6, "ratio": 3.54}
-{"_metric": "mention_spike", "class": "crypto", "identifier": "bitcoin", "status": "spike", "date": "2026-12-21", "age_days": 1, "value": 1840, "baseline_mean": 520.33, "baseline_days": 6, "ratio": 3.54}
-{"_metric": "mention_level", "class": "crypto", "identifier": "ethereum", "status": "normal", "date": "2026-12-21", "age_days": 1, "value": 610, "baseline_mean": 575.0, "baseline_days": 6, "ratio": 1.06}
+{"_metric": "mention_level", "class": "crypto", "identifier": "bitcoin", "status": "spike", "date": "2026-12-20", "age_days": 2, "value": 1840, "baseline_mean": 520.33, "baseline_days": 6, "ratio": 3.54}
+{"_metric": "mention_spike", "class": "crypto", "identifier": "bitcoin", "status": "spike", "date": "2026-12-20", "age_days": 2, "value": 1840, "baseline_mean": 520.33, "baseline_days": 6, "ratio": 3.54}
+{"_metric": "mention_level", "class": "crypto", "identifier": "ethereum", "status": "normal", "date": "2026-12-20", "age_days": 2, "value": 610, "baseline_mean": 575.0, "baseline_days": 6, "ratio": 1.06}
 {"_metric": "run_summary", "assets": 3, "requests": 3, "spikes": 1, "failed": 0}
 ```
