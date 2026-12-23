@@ -1,0 +1,25 @@
+# Mention Spike Alert Bot Configuration
+# A scheduled bot that flags assets whose daily mention count jumps above normal
+
+name: mention-spike-alert
+description: "Watches daily mention counts from the AssetFeed Market Data API and flags an asset when its latest day is far above its recent average"
+version: 1.0.0
+author: "AssetFeed"
+type: scheduled
+runtime: python3.11
+
+entrypoints:
+  bot: main.py
+  query: query.py
+
+schema:
+  bot: bot-schema.json
+
+readme: README.md
+
+hasFrontend: false
+
+metadata:
+  categories: [alerts, sentiment]
+  tags: [example, mentions, real-data]
+  complexity: beginner

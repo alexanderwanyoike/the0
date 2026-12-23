@@ -1,0 +1,5 @@
+# the0 SDK for bot development
+the0-sdk>=0.4.0
+
+# HTTP client for the AssetFeed Market Data API
+requests>=2.31.0
