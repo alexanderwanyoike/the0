@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "SOL to USDC quote alert",
+  "properties": {
+    "sell_sol": {
+      "type": "string",
+      "pattern": "^[0-9]{1,10}(\\.[0-9]{1,9})?$",
+      "description": "Positive SOL input, up to nine fractional digits.",
+      "default": "0.1"
+    },
+    "target_usdc": {
+      "type": "string",
+      "pattern": "^[0-9]{1,10}(\\.[0-9]{1,6})?$",
+      "description": "Minimum total USDC output to trigger the alert, up to six fractional digits.",
+      "default": "6"
+    }
+  },
+  "required": [
+    "sell_sol",
+    "target_usdc"
+  ]
+}

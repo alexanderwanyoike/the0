@@ -1,0 +1,8 @@
+{
+  "name": "my-solana-quote-alert",
+  "type": "scheduled/solana-quote-alert",
+  "version": "1.0.0",
+  "schedule": "0 * * * *",
+  "sell_sol": "0.1",
+  "target_usdc": "6"
+}

@@ -1,0 +1,21 @@
+name: solana-quote-alert
+description: "Watch the minimum USDC output of a SOL swap preview and alert on a threshold crossing"
+version: 1.0.0
+author: "Viorel Brisc"
+type: scheduled
+runtime: python3.11
+
+entrypoints:
+  bot: main.py
+  query: query.py
+
+schema:
+  bot: bot-schema.json
+
+readme: README.md
+hasFrontend: false
+
+metadata:
+  categories: [alerts]
+  tags: [example, solana, usdc, real-data]
+  complexity: beginner
