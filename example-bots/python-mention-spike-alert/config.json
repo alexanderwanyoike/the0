@@ -1,0 +1,16 @@
+{
+  "name": "my-mention-spike-alert",
+  "type": "scheduled/mention-spike-alert",
+  "version": "1.0.0",
+  "schedule": "0 9 * * *",
+  "api_key": "",
+  "assets": [
+    {"class": "crypto", "identifier": "bitcoin"},
+    {"class": "crypto", "identifier": "ethereum"},
+    {"class": "crypto", "identifier": "solana"}
+  ],
+  "days": 7,
+  "spike_ratio": 3,
+  "min_mentions": 50,
+  "min_baseline_days": 4
+}

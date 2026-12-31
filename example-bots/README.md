@@ -17,6 +17,12 @@ This directory contains example bots demonstrating how to build custom trading b
 |---------|------|---------|-------------|
 | [python-macro-event-guard](./python-macro-event-guard/) | Scheduled | Python 3.11 | Flags upcoming CPI, payrolls and central-bank releases from the FXMacroData calendar |
 
+### Mention Spike Alert (Real Mention Data)
+
+| Example | Type | Runtime | Description |
+|---------|------|---------|-------------|
+| [python-mention-spike-alert](./python-mention-spike-alert/) | Scheduled | Python 3.11 | Flags an asset when its daily mention count jumps above its recent average, using the AssetFeed Market Data API |
+
 ### Hyperliquid Perpetual Markets (Real Market Data)
 
 | Example | Type | Runtime | Description |
