@@ -23,6 +23,12 @@ This directory contains example bots demonstrating how to build custom trading b
 |---------|------|---------|-------------|
 | [python-mention-spike-alert](./python-mention-spike-alert/) | Scheduled | Python 3.11 | Flags an asset when its daily mention count jumps above its recent average, using the AssetFeed Market Data API |
 
+### Solana Quote Alert (Real Swap Quotes)
+
+| Example | Type | Runtime | Description |
+|---------|------|---------|-------------|
+| [python-solana-quote-alert](./python-solana-quote-alert/) | Scheduled | Python 3.11 | Alerts when the minimum USDC output of a SOL swap preview reaches a target |
+
 ### Hyperliquid Perpetual Markets (Real Market Data)
 
 | Example | Type | Runtime | Description |
