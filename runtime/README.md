@@ -178,4 +178,4 @@ the0 local build-images
 go test ./...
 ```
 
-See [CLAUDE.md](./CLAUDE.md) for detailed developer documentation.
+See the [runtime overview](../docs/runtime/index.md) for deployment modes, state persistence, and the query system.
