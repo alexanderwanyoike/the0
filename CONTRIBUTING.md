@@ -78,7 +78,7 @@ We welcome various types of contributions:
 - **Code Contributions** - Fix bugs, implement features, improve performance
 - **Documentation** - Improve guides, add examples, fix typos
 - **Testing** - Add test coverage, improve test infrastructure
-- **Bot Templates** - Share trading strategies and patterns
+- **Example Bots** - Show something new about the0 (read the [rules](#example-bots) first)
 - **Infrastructure** - Improve deployment, CI/CD, development tools
 
 ## Development Workflow
