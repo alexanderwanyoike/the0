@@ -29,5 +29,5 @@ directory.
 
 Built a bot that would make a good walkthrough? Read the
 [rules for example bots](https://github.com/alexanderwanyoike/the0/blob/dev/CONTRIBUTING.md#example-bots),
-then open an issue before you start on a pull request. You can also start a
-discussion on [Discord](https://discord.gg/8xpMh3RR3).
+then open an issue and wait for a maintainer to agree before you start on a pull
+request. You can also start a discussion on [Discord](https://discord.gg/8xpMh3RR3).
