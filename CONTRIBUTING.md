@@ -10,6 +10,7 @@ Thank you for your interest in contributing to the0! This document provides guid
 - [Development Workflow](#development-workflow)
 - [Reporting Bugs](#reporting-bugs)
 - [Suggesting Enhancements](#suggesting-enhancements)
+- [Example Bots](#example-bots)
 - [Code Contributions](#code-contributions)
 - [Coding Conventions](#coding-conventions)
 - [Testing Requirements](#testing-requirements)
@@ -77,7 +78,7 @@ We welcome various types of contributions:
 - **Code Contributions** - Fix bugs, implement features, improve performance
 - **Documentation** - Improve guides, add examples, fix typos
 - **Testing** - Add test coverage, improve test infrastructure
-- **Bot Templates** - Share trading strategies and patterns
+- **Example Bots** - Show something new about the0 (read the [rules](#example-bots) first)
 - **Infrastructure** - Improve deployment, CI/CD, development tools
 
 ## Development Workflow
@@ -111,6 +112,20 @@ Use the [Feature Request Template](.github/ISSUE_TEMPLATE/feature_request.yml) a
 - Use case and problem it solves
 - Potential implementation approach (optional)
 - Alternatives you've considered
+
+## Example Bots
+
+Example bots in `example-bots/` teach people how to build on the0. Before you write one, open a [feature request](.github/ISSUE_TEMPLATE/feature_request.yml) and wait for a maintainer to agree.
+
+We accept an example when:
+
+- It shows something about the0 that no current example shows.
+- It does not send users to a service that earns from their trades.
+- You state any link that you have to a product or service that it uses.
+
+We can remove an example if a service that it uses stops working and nobody fixes it.
+
+If your bot does not fit, you are welcome to publish it in your own repository.
 
 ## Code Contributions
 
